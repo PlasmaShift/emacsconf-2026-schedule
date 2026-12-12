@@ -985,6 +985,126 @@
     color: var(--muted-foreground);
     overflow-x: auto;
   }
+
+  /* Optional Org-mode Notes section inside expanded talk card */
+  .notes-wrap {
+    border-top: 1px solid var(--border);
+    padding-top: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .notes-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .notes-toggle-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .notes-toggle-btn:hover { color: var(--foreground); border-color: var(--ring); }
+  .notes-toggle-btn.has-notes {
+    color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
+    background: color-mix(in srgb, var(--primary) 10%, var(--secondary));
+  }
+  .notes-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .org-lvl-seg {
+    display: inline-flex;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 2px);
+    padding: 1px;
+    gap: 1px;
+  }
+  .org-lvl-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: calc(var(--radius) - 4px);
+    cursor: pointer;
+  }
+  .org-lvl-btn:hover { color: var(--foreground); }
+  .org-lvl-btn.active { background: var(--card); color: var(--foreground); }
+
+  .org-heading-preview {
+    background: var(--code-background);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 3px);
+    padding: 6px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--muted-foreground);
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: all;
+  }
+  .org-heading-preview .org-h-line {
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .org-textarea {
+    width: 100%;
+    min-height: 92px;
+    resize: vertical;
+    background: var(--code-background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 3px);
+    padding: 8px 9px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    outline: none;
+  }
+  .org-textarea:focus {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 1px var(--ring);
+  }
+  .org-copy-btn {
+    appearance: none;
+    border: 1px solid var(--primary);
+    background: color-mix(in srgb, var(--primary) 16%, var(--secondary));
+    color: var(--primary);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: calc(var(--radius) - 2px);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .org-copy-btn:hover { background: var(--primary); color: var(--primary-foreground); }
+  .note-dot {
+    font-size: 9px;
+    color: var(--primary);
+    font-weight: 700;
+  }
   .copy-btn {
     appearance: none;
     border: 1px solid var(--border);
@@ -1069,7 +1189,10 @@
 
   <div class="plan-bar hidden" id="planBar">
     <div class="plan-pills" id="planPills"></div>
-    <button class="action-btn" id="resetPicksBtn" style="padding:3px 9px;font-size:11px;">Reset Picks</button>
+    <div style="display:inline-flex;align-items:center;gap:6px;">
+      <button class="org-copy-btn" id="copyAllNotesBtn" style="display:none;">Copy All Org Notes</button>
+      <button class="action-btn" id="resetPicksBtn" style="padding:3px 9px;font-size:11px;">Reset Picks</button>
+    </div>
   </div>
 
   <div class="legend">
@@ -1155,12 +1278,62 @@ try {
   liveChoices = {};
 }
 
+let talkNotes = {};
+let orgLevel = parseInt(localStorage.getItem("ec26-org-level") || "2", 10);
+if (![1, 2, 3].includes(orgLevel)) orgLevel = 2;
+const openNotesIds = new Set();
+try {
+  talkNotes = JSON.parse(localStorage.getItem("ec26-notes") || "{}");
+} catch {
+  talkNotes = {};
+}
+
 function savePicks() {
   try {
     localStorage.setItem("ec26-watching", JSON.stringify(watching));
     localStorage.setItem("ec26-ratings", JSON.stringify(ratings));
     localStorage.setItem("ec26-live", JSON.stringify(liveChoices));
   } catch {}
+}
+
+function saveNotes() {
+  try {
+    localStorage.setItem("ec26-notes", JSON.stringify(talkNotes));
+    localStorage.setItem("ec26-org-level", String(orgLevel));
+  } catch {}
+}
+
+function buildOrgHeader(t, st) {
+  const stars = "*".repeat(orgLevel);
+  const trackTag = t.track === "General" ? "gen" : "dev";
+  const stTime = fmtTime(t.startIso);
+  const enTime = fmtTime(t.endIso);
+  const dayDow = t.day === "2026-12-12" ? "Sat" : "Sun";
+  const statusParts = [];
+  if (st.watch) {
+    statusParts.push(st.role === "recording" ? "Catch recording" : "Going to watch");
+  }
+  if (st.rating === "interested") statusParts.push("Interested");
+  else if (st.rating === "soso") statusParts.push("So-so");
+  else if (st.rating === "skip") statusParts.push("Don't care");
+
+  const lines = [
+    `${stars} ${t.title}  :emacsconf:${trackTag}:`,
+    `:PROPERTIES:`,
+    `:SPEAKER:  ${t.speaker}`,
+  ];
+  if (t.url) lines.push(`:URL:      ${t.url}`);
+  if (t.pad) lines.push(`:ETHERPAD: ${t.pad}`);
+  if (statusParts.length) lines.push(`:STATUS:   ${statusParts.join(" / ")}`);
+  lines.push(`:END:`);
+  lines.push(`[${t.day} ${dayDow} ${stTime}-${enTime}]`);
+  return lines.join("\n");
+}
+
+function buildOrgSnippet(t, st) {
+  const header = buildOrgHeader(t, st);
+  const body = (talkNotes[t.id] || "").trimEnd();
+  return body ? `${header}\n\n${body}\n` : `${header}\n`;
 }
 
 function activeTz() { return selectedTz === "auto" ? browserTz : selectedTz; }
@@ -1288,7 +1461,8 @@ function renderQuickPickPills(t, st) {
   if (!pills.length) {
     pills.push({ cls: "", txt: "+ Pick" });
   }
-  return pills.map(p =>
+  const noteMark = (talkNotes[t.id] && talkNotes[t.id].trim()) ? `<span class="note-dot" title="Has Org notes">✎</span>` : "";
+  return noteMark + pills.map(p =>
     `<button type="button" class="quick-pick ${p.cls}" data-cycle-pick="${t.id}" title="Choose Watch / Interested / So-so / Don't care">${p.txt}</button>`
   ).join("");
 }
@@ -1440,6 +1614,34 @@ function renderDetailCard(t, isCompeting, isFocused, st, rowKey) {
       ${descBlock}
       <div class="detail-links">${links.join("")}</div>
       ${mpvBlock}
+      ${(() => {
+        const noteText = talkNotes[t.id] || "";
+        const hasNote = !!noteText.trim();
+        const isOpen = openNotesIds.has(t.id);
+        const headerLines = buildOrgHeader(t, st).split("\n");
+        const headerPreviewHtml = `<span class="org-h-line">${esc(headerLines[0])}</span>\n${esc(headerLines.slice(1).join("\n"))}`;
+        const lvlBtns = [1, 2, 3].map(n =>
+          `<button type="button" class="org-lvl-btn ${orgLevel === n ? "active" : ""}" data-org-lvl="${n}" title="Heading level ${n}">${"*".repeat(n)}</button>`
+        ).join("");
+        return `
+          <div class="notes-wrap" data-notes-talk="${t.id}">
+            <div class="notes-head">
+              <button type="button" class="notes-toggle-btn ${hasNote ? "has-notes" : ""}" data-toggle-notes="${t.id}">
+                <span>✎ Org Notes${hasNote ? " (saved)" : ""}</span>
+                <span>${isOpen ? "▾" : "▸"}</span>
+              </button>
+              <div class="notes-tools">
+                ${isOpen ? `<div class="org-lvl-seg">${lvlBtns}</div>` : ""}
+                <button type="button" class="org-copy-btn" data-copy-org="${t.id}" title="Copy ready-to-paste Org heading and notes">Copy Org</button>
+              </div>
+            </div>
+            ${isOpen ? `
+              <div class="org-heading-preview" title="Auto-generated Org heading (included when you click Copy Org)">${headerPreviewHtml}</div>
+              <textarea class="org-textarea" data-note-input="${t.id}" placeholder="- Write Org-mode notes here...&#10;- Tab indents nested bullets&#10;- Click 'Copy Org' to copy heading + properties + notes">${esc(noteText)}</textarea>
+            ` : ""}
+          </div>
+        `;
+      })()}
     </div>
   `;
 }
@@ -1555,8 +1757,18 @@ function render() {
     return b;
   });
 
-  const totalPicked = liveCnt + recCnt + conflictCnt + intCnt + sosoCnt + skipCnt;
+  let notesCnt = 0;
+  day.blocks.forEach(b => {
+    if (b.type === "slot") {
+      [...b.gen, ...b.dev].forEach(t => {
+        if (talkNotes[t.id] && talkNotes[t.id].trim()) notesCnt++;
+      });
+    }
+  });
+
+  const totalPicked = liveCnt + recCnt + conflictCnt + intCnt + sosoCnt + skipCnt + notesCnt;
   const planBar = document.getElementById("planBar");
+  const copyAllBtn = document.getElementById("copyAllNotesBtn");
   if (totalPicked > 0) {
     planBar.classList.remove("hidden");
     const pills = [];
@@ -1566,9 +1778,12 @@ function render() {
     if (intCnt) pills.push(`<span class="plan-pill p-int">☆ Interested: ${intCnt}</span>`);
     if (sosoCnt) pills.push(`<span class="plan-pill p-soso">~ So-so: ${sosoCnt}</span>`);
     if (skipCnt) pills.push(`<span class="plan-pill p-skip">✕ Don't care: ${skipCnt}</span>`);
+    if (notesCnt) pills.push(`<span class="plan-pill p-int">✎ Org Notes: ${notesCnt}</span>`);
     document.getElementById("planPills").innerHTML = pills.join("");
+    if (copyAllBtn) copyAllBtn.style.display = notesCnt > 0 ? "" : "none";
   } else {
     planBar.classList.add("hidden");
+    if (copyAllBtn) copyAllBtn.style.display = "none";
   }
 
   const filtered = enriched.filter(b => {
@@ -1853,6 +2068,52 @@ document.getElementById("schedBody").addEventListener("click", (e) => {
     return;
   }
 
+  const toggleNotesBtn = e.target.closest("[data-toggle-notes]");
+  if (toggleNotesBtn) {
+    e.stopPropagation();
+    const tid = toggleNotesBtn.dataset.toggleNotes;
+    if (openNotesIds.has(tid)) openNotesIds.delete(tid);
+    else openNotesIds.add(tid);
+    render();
+    if (openNotesIds.has(tid)) {
+      const ta = document.querySelector(`[data-note-input="${tid}"]`);
+      if (ta) ta.focus();
+    }
+    return;
+  }
+
+  const lvlBtn = e.target.closest("[data-org-lvl]");
+  if (lvlBtn) {
+    e.stopPropagation();
+    orgLevel = parseInt(lvlBtn.dataset.orgLvl, 10) || 2;
+    saveNotes();
+    render();
+    return;
+  }
+
+  const copyOrgBtn = e.target.closest("[data-copy-org]");
+  if (copyOrgBtn) {
+    e.stopPropagation();
+    const tid = copyOrgBtn.dataset.copyOrg;
+    const day = DATA[currentDay];
+    let foundTalk = null, foundSt = null;
+    day.blocks.forEach(b => {
+      if (b.type !== "slot") return;
+      const rk = `${currentDay}-${b.start}-${b.end}`;
+      const an = analyzeSlot(b, rk);
+      [...b.gen, ...b.dev].forEach(t => {
+        if (t.id === tid) { foundTalk = t; foundSt = an.info[t.id]; }
+      });
+    });
+    if (foundTalk && navigator.clipboard) {
+      navigator.clipboard.writeText(buildOrgSnippet(foundTalk, foundSt)).then(() => {
+        copyOrgBtn.textContent = "Copied Org!";
+        setTimeout(() => copyOrgBtn.textContent = "Copy Org", 1400);
+      });
+    }
+    return;
+  }
+
   const copyBtn = e.target.closest(".copy-btn");
   if (copyBtn) {
     e.stopPropagation();
@@ -2020,9 +2281,62 @@ document.getElementById("jumpNowBtn").addEventListener("click", () => {
   if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
-// Keep current-time indicator fresh every 30s without disturbing open drawers
+// Save Org notes as you type + support Tab indentation for nested Org bullets
+document.getElementById("schedBody").addEventListener("input", (e) => {
+  const ta = e.target.closest("[data-note-input]");
+  if (!ta) return;
+  const tid = ta.dataset.noteInput;
+  if (ta.value.trim()) talkNotes[tid] = ta.value;
+  else delete talkNotes[tid];
+  saveNotes();
+  const toggleBtn = ta.closest(".notes-wrap")?.querySelector("[data-toggle-notes]");
+  if (toggleBtn) {
+    const has = !!ta.value.trim();
+    toggleBtn.classList.toggle("has-notes", has);
+    toggleBtn.firstElementChild.textContent = `✎ Org Notes${has ? " (saved)" : ""}`;
+  }
+});
+
+document.getElementById("schedBody").addEventListener("keydown", (e) => {
+  const ta = e.target.closest("[data-note-input]");
+  if (ta && e.key === "Tab") {
+    e.preventDefault();
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    ta.value = ta.value.substring(0, start) + "  " + ta.value.substring(end);
+    ta.selectionStart = ta.selectionEnd = start + 2;
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+});
+
+document.getElementById("copyAllNotesBtn").addEventListener("click", () => {
+  const day = DATA[currentDay];
+  const snippets = [];
+  day.blocks.forEach(b => {
+    if (b.type !== "slot") return;
+    const rk = `${currentDay}-${b.start}-${b.end}`;
+    const an = analyzeSlot(b, rk);
+    [...b.gen, ...b.dev].forEach(t => {
+      if (talkNotes[t.id] && talkNotes[t.id].trim()) {
+        snippets.push(buildOrgSnippet(t, an.info[t.id]));
+      }
+    });
+  });
+  if (snippets.length && navigator.clipboard) {
+    const btn = document.getElementById("copyAllNotesBtn");
+    navigator.clipboard.writeText(snippets.join("\n")).then(() => {
+      btn.textContent = `Copied ${snippets.length} Org Notes!`;
+      setTimeout(() => btn.textContent = "Copy All Org Notes", 1600);
+    });
+  }
+});
+
+// Keep current-time indicator fresh every 30s without disturbing typing or popovers
 setInterval(() => {
-  if (pickPopover.classList.contains("hidden")) render();
+  const activeTag = document.activeElement ? document.activeElement.tagName : "";
+  if (pickPopover.classList.contains("hidden") && activeTag !== "TEXTAREA" && activeTag !== "INPUT") {
+    render();
+  }
 }, 30000);
 
 render();
