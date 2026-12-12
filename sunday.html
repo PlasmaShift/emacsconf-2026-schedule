@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EmacsConf 2026 — Sunday Schedule</title>
+<style>
+  :root {
+    --background: #0d1017;
+    --foreground: #e6edf3;
+    --card: #151a23;
+    --secondary: #1c222e;
+    --muted-foreground: #8b949e;
+    --border: #2a3242;
+    --ring: #58a6ff;
+    --primary: #58a6ff;
+    --primary-foreground: #0d1017;
+    --code-background: #0f131b;
+    --chart-1: #58a6ff;
+    --chart-2: #39d0c8;
+    --chart-4: #bc8cff;
+    --warning: #e3a02c;
+    --success: #3fb950;
+    --radius: 8px;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  :root[data-theme="light"] {
+    --background: #f6f8fa;
+    --foreground: #1f2328;
+    --card: #ffffff;
+    --secondary: #eef1f5;
+    --muted-foreground: #59636e;
+    --border: #d0d7de;
+    --ring: #0969da;
+    --primary: #0969da;
+    --primary-foreground: #ffffff;
+    --code-background: #f0f3f6;
+    --chart-1: #0969da;
+    --chart-2: #0f9d95;
+    --chart-4: #8250df;
+    --warning: #bf8700;
+    --success: #1a7f37;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+  }
+
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .site-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+  }
+  .site-sub {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    margin-top: 2px;
+  }
+  .site-sub a {
+    color: var(--primary);
+    text-decoration: none;
+  }
+  .site-sub a:hover { text-decoration: underline; }
+
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tz-select {
+    background: var(--secondary);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 8px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    max-width: 220px;
+  }
+
+  .icon-btn {
+    appearance: none;
+    background: var(--secondary);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 5px 9px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--card); border-color: var(--ring); }
+
+  /* Top controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .controls-left, .controls-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: calc(var(--radius) - 2px);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--foreground); }
+  .seg-btn.active {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+  }
+
+  .action-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .action-btn:hover { background: var(--card); }
+
+  /* Stats strip */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted-foreground); margin-bottom: 2px; }
+  .stat-val { font-size: 15px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 11px; color: var(--muted-foreground); margin-top: 1px; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    padding: 0 2px;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot-gen { background: var(--chart-1); }
+  .dot-dev { background: var(--chart-2); }
+  .dot-comp-a { background: var(--warning); }
+  .dot-comp-b { background: var(--chart-4); }
+  .dot-break { background: var(--success); }
+
+  /* ================= HOURLY SCHEDULE SHELL ================= */
+  .sched-shell {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .sched-header {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--secondary);
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .sched-header code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+  .col-h-track { display: flex; align-items: center; gap: 6px; }
+
+  .sched-body {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px 10px 0;
+  }
+
+  .band-wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .band {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    position: relative;
+  }
+
+  .band-gutter {
+    position: relative;
+    border-right: 1px solid var(--border);
+    user-select: none;
+  }
+
+  .hour-tick {
+    position: absolute;
+    right: 8px;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .hour-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--border);
+    opacity: 0.7;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .band-content {
+    position: relative;
+    padding-left: 8px;
+    min-width: 0;
+  }
+
+  /* Break bands */
+  .break-band-inner {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    border-radius: calc(var(--radius) - 2px);
+    margin: 2px 0;
+  }
+  .break-band-inner.major {
+    background: color-mix(in srgb, var(--success) 13%, var(--background));
+    border: 1px dashed var(--success);
+    color: var(--success);
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .break-band-inner.minor {
+    background: color-mix(in srgb, var(--success) 6%, transparent);
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    justify-content: flex-start;
+    padding-left: 10px;
+  }
+
+  /* Slot group container on hourly timeline */
+  .slot-group {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    border-radius: calc(var(--radius) - 1px);
+  }
+  .slot-group.comp-a {
+    background: color-mix(in srgb, var(--warning) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warning) 70%, var(--border));
+    box-shadow: inset 3px 0 0 var(--warning);
+  }
+  .slot-group.comp-b {
+    background: color-mix(in srgb, var(--chart-4) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chart-4) 70%, var(--border));
+    box-shadow: inset 3px 0 0 var(--chart-4);
+  }
+  .band-wrapper.has-drawer .slot-group {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .pair-tag {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 0 6px;
+    line-height: 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .comp-a .pair-tag { background: var(--card); color: var(--warning); border: 1px solid var(--warning); }
+  .comp-b .pair-tag { background: var(--card); color: var(--chart-4); border: 1px solid var(--chart-4); }
+
+  .cal-stage {
+    position: relative;
+    height: 100%;
+    width: 100%;
+  }
+
+  .cal-block {
+    position: absolute;
+    border-radius: calc(var(--radius) - 3px);
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    background: var(--background);
+    padding: 2px 7px;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    transition: border-color 0.12s, box-shadow 0.12s;
+  }
+  .cal-block.gen { left: 6px; width: calc(50% - 10px); border-left-color: var(--chart-1); }
+  .cal-block.dev { left: calc(50% + 4px); width: calc(50% - 10px); border-left-color: var(--chart-2); }
+  .comp-a .cal-block { border-color: color-mix(in srgb, var(--warning) 45%, var(--border)); }
+  .comp-a .cal-block.gen { border-left-color: var(--chart-1); }
+  .comp-a .cal-block.dev { border-left-color: var(--chart-2); }
+  .comp-b .cal-block { border-color: color-mix(in srgb, var(--chart-4) 45%, var(--border)); }
+  .comp-b .cal-block.gen { border-left-color: var(--chart-1); }
+  .comp-b .cal-block.dev { border-left-color: var(--chart-2); }
+
+  .cal-block:hover, .cal-block.active-block {
+    box-shadow: 0 0 0 1.5px var(--primary);
+    z-index: 4;
+  }
+
+  .cal-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--muted-foreground);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .cal-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--foreground);
+    line-height: 1.25;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .cal-block.compact .cal-title { -webkit-line-clamp: 1; }
+  .cal-block.tiny {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 0 7px;
+  }
+  .cal-block.tiny .cal-title { -webkit-line-clamp: 1; font-size: 10.5px; }
+  .cal-block.tiny .cal-speaker { display: none; }
+  .cal-speaker {
+    font-size: 10px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ================= EXPANDED DRAWER DIRECTLY BELOW ================= */
+  .drawer-row {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+  .drawer-gutter { border-right: 1px solid var(--border); }
+  .drawer-wrap { padding-left: 8px; margin-bottom: 6px; min-width: 0; }
+
+  .drawer-box {
+    border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+    border: 1px solid var(--ring);
+    border-top: none;
+    background: var(--card);
+    padding: 9px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .drawer-box.comp-a {
+    border-color: var(--warning);
+    box-shadow: inset 3px 0 0 var(--warning);
+    background: color-mix(in srgb, var(--warning) 6%, var(--card));
+  }
+  .drawer-box.comp-b {
+    border-color: var(--chart-4);
+    box-shadow: inset 3px 0 0 var(--chart-4);
+    background: color-mix(in srgb, var(--chart-4) 7%, var(--card));
+  }
+
+  .drawer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .drawer-bar-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .drawer-bar-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-a {
+    background: color-mix(in srgb, var(--warning) 16%, var(--secondary));
+    color: var(--warning);
+    border: 1px solid var(--warning);
+  }
+  .badge-b {
+    background: color-mix(in srgb, var(--chart-4) 16%, var(--secondary));
+    color: var(--chart-4);
+    border: 1px solid var(--chart-4);
+  }
+  .badge-solo { background: var(--secondary); color: var(--muted-foreground); }
+
+  .row-close-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: calc(var(--radius) - 2px);
+    cursor: pointer;
+  }
+  .row-close-btn:hover { color: var(--foreground); border-color: var(--ring); }
+
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+  }
+  .drawer-grid.single { grid-template-columns: 1fr; }
+  .drawer-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+  .detail-card {
+    border-radius: calc(var(--radius) - 2px);
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    background: var(--background);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+  .detail-card.gen { border-left-color: var(--chart-1); }
+  .detail-card.dev { border-left-color: var(--chart-2); }
+
+  .detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .detail-head-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .track-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--foreground);
+  }
+
+  /* Focus toggle switch */
+  .focus-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 2px 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .focus-switch:hover, .focus-switch.on { color: var(--foreground); }
+  .switch-track {
+    position: relative;
+    width: 30px;
+    height: 17px;
+    border-radius: 999px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    transition: background 0.15s, border-color 0.15s;
+    flex-shrink: 0;
+  }
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--muted-foreground);
+    transition: transform 0.15s ease, background 0.15s;
+  }
+  .focus-switch.on .switch-track {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .focus-switch.on .switch-thumb {
+    transform: translateX(13px);
+    background: var(--primary-foreground);
+  }
+
+  .detail-title { font-size: 13px; font-weight: 600; color: var(--foreground); line-height: 1.3; }
+  .detail-speaker { font-size: 12px; color: var(--muted-foreground); margin-top: -3px; }
+
+  .detail-desc {
+    border-top: 1px solid var(--border);
+    padding-top: 7px;
+    color: var(--foreground);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .detail-desc p { margin: 0 0 6px; }
+  .detail-desc p:last-child { margin-bottom: 0; }
+  .detail-desc ul, .detail-desc ol { margin: 4px 0 6px; padding-left: 18px; }
+  .detail-desc li { margin-bottom: 2px; }
+  .detail-desc code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--code-background);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .detail-desc a { color: var(--primary); text-decoration: underline; }
+
+  .detail-links { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    text-decoration: none;
+  }
+  .chip-link:hover { border-color: var(--primary); color: var(--primary); }
+
+  .mpv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--code-background);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) - 3px);
+    padding: 4px 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    overflow-x: auto;
+  }
+  .copy-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { border-color: var(--primary); }
+
+  .footer-note {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .footer-note a { color: var(--primary); text-decoration: none; }
+  .footer-note a:hover { text-decoration: underline; }
+
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .drawer-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<div class="wrap">
+  <header class="site-header">
+    <div>
+      <h1 class="site-title">EmacsConf 2026 — Interactive Schedule</h1>
+      <div class="site-sub">
+        Dec 12–13, 2026 ·
+        <a href="https://emacsconf.org/2026/" target="_blank" rel="noopener">Official Site</a> ·
+        <a href="https://emacsconf.org/2026/watch/" target="_blank" rel="noopener">Watch Live</a> ·
+        <a href="https://chat.emacsconf.org/" target="_blank" rel="noopener">IRC Chat</a>
+      </div>
+    </div>
+    <div class="header-tools">
+      <select class="tz-select" id="tzSelect" aria-label="Timezone"></select>
+      <button class="icon-btn" id="themeBtn" title="Toggle light/dark theme">☀ Light</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="controls-left">
+      <div class="seg-group" id="dayTabs">
+        <a class="seg-btn" data-day="2026-12-12" href="saturday.html">Saturday, Dec 12</a>
+        <a class="seg-btn" data-day="2026-12-13" href="sunday.html">Sunday, Dec 13</a>
+      </div>
+    </div>
+    <div class="controls-right">
+      <div class="seg-group" id="filterTabs">
+        <button class="seg-btn active" data-filter="all">All</button>
+        <button class="seg-btn" data-filter="competing">Competing</button>
+        <button class="seg-btn" data-filter="solo">No Overlap</button>
+        <button class="seg-btn" data-filter="breaks">Breaks</button>
+      </div>
+      <button class="action-btn" id="toggleAllBtn">Expand All</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="legend">
+    <span class="legend-item"><span class="dot dot-gen"></span>General</span>
+    <span class="legend-item"><span class="dot dot-dev"></span>Development</span>
+    <span class="legend-item"><span class="dot dot-comp-a"></span><span class="dot dot-comp-b"></span>Competing Sets (alternating)</span>
+    <span class="legend-item"><span class="dot dot-break"></span>Break</span>
+    <span id="tzLegend" style="margin-left:auto;font-family:var(--font-mono);font-size:11px;"></span>
+  </div>
+
+  <div class="sched-shell">
+    <div class="sched-header">
+      <div style="text-align:right;padding-right:4px;">Hour</div>
+      <div class="col-h-track"><span class="dot dot-gen"></span>General <code>#emacsconf-gen</code></div>
+      <div class="col-h-track"><span class="dot dot-dev"></span>Development <code>#emacsconf-dev</code></div>
+    </div>
+    <div class="sched-body" id="schedBody"></div>
+  </div>
+
+  <div class="footer-note">
+    <span><strong>Hallway / Open Mic:</strong> Runs continuously during conference hours (<code>#emacsconf</code>)</span>
+    <span>Direct pages: <a href="index.html">Both Days</a> · <a href="saturday.html">Saturday</a> · <a href="sunday.html">Sunday</a></span>
+  </div>
+</div>
+</div>
+
+<script>
+const DATA = {"2026-12-12": {"talkCount": 22, "genCount": 13, "devCount": 9, "overlapPairs": 9, "breakCount": 9, "majorBreak": "09:40–11:00 (80m)", "blocks": [{"type": "slot", "competing": false, "start": "07:00", "end": "07:10", "s": 420, "e": 430, "gen": [{"track": "General", "title": "Saturday opening remarks", "speaker": "Sacha Chua", "url": "https://emacsconf.org/2026/talks/sat-open", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://pad.emacsconf.org/2026-sat-open", "qaLabel": "Etherpad", "pad": "https://pad.emacsconf.org/2026-sat-open", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-sat-open--saturday-opening-remarks--sacha-chua--main.webm", "day": "2026-12-12", "start": "07:00", "end": "07:10", "descHtml": "", "status": "Q&amp;A open for participation", "id": "t0", "s": 420, "e": 430, "dur": 10, "overlaps": [], "startIso": "2026-12-12T14:00:00Z", "endIso": "2026-12-12T14:10:00Z"}], "dev": [], "startIso": "2026-12-12T14:00:00Z", "endIso": "2026-12-12T14:10:00Z"}, {"type": "slot", "competing": true, "start": "07:10", "end": "07:30", "s": 430, "e": 450, "gen": [{"track": "General", "title": "The Emacs Planning Habits of a Questionably Effective Person: My 40-year journey of planning with Emacs, Org Mode, paper journals, etc.", "speaker": "George Jones", "url": "https://emacsconf.org/2026/talks/planning", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-planning.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-planning", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-planning--the-emacs-planning-habits-of-a-questionably-effective-person-my-40year-journey-of-planning-with-emacs-org-mode-paper-journals-etc--george-jones--main.webm", "day": "2026-12-12", "start": "07:10", "end": "07:30", "descHtml": "<p>This is the story of my 40+ year journey using planning tools, many of them inside Emacs since the advent of Org Mode. This is not a &quot;now I know how to plan things perfectly&quot; talk. I will demo Emacs planning workflows and tools I use, that I have used, and that I&#x27;m experimenting with now. You are probably a better planner than I am. You probably get more things done than I do. Sometimes getting things done is the point. Sometimes shiny objects are the point. Sometimes avoiding shiny objects is the point. I&#x27;ll touch on all that.<\/p>\n\n<p>Here are some of the &quot;Try this at home, kids&quot; things I will touch on:<\/p>\n\n<ul>\n<li>Org and Denote capture templates<\/li>\n<li>My custom <code>org-todo-keywords<\/code><\/li>\n<li>The Org Agenda: Per-project files vs. a single <code>diary.org<\/code><\/li>\n<li>Habits, schedules, and weekly &quot;DONE&quot; and &quot;Worked On&quot; summaries<\/li>\n<li>Migrating to Denote<\/li>\n<li>&quot;Strange new worlds&quot; with AI/gptel creeping into my workflows<\/li>\n<\/ul>\n\n\n<p>Sometimes life happens outside Emacs. I admit it. I will touch on how my daily paper journaling and other inputs interact with my Emacs workflows.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>George Jones has been noodling around Emacsen since the TECO days (pre GNU) and had a bit to do with MicroEmacs finding its way onto the Amiga and USENET. Since the advent of Org mode much of his planning happens there. In this talk George will run through demos of current workflows with capture templates, custom TODO keywords, Org Agenda, habits, schedules and the use of newcomers including denote and gptel.<\/p>", "status": "Ready to stream", "id": "t1", "s": 430, "e": 450, "dur": 20, "overlaps": [{"title": "It's Probably Not a Virus", "speaker": "Corwin Brust (he/him)", "track": "Development", "start": "07:10", "end": "07:30", "mins": 20, "startIso": "2026-12-12T14:10:00Z", "endIso": "2026-12-12T14:30:00Z"}], "startIso": "2026-12-12T14:10:00Z", "endIso": "2026-12-12T14:30:00Z"}], "dev": [{"track": "Development", "title": "It's Probably Not a Virus", "speaker": "Corwin Brust (he/him)", "url": "https://emacsconf.org/2026/talks/virus", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-virus.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-virus", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-virus--its-probably-not-a-virus--corwin-brust--main.webm", "day": "2026-12-12", "start": "07:10", "end": "07:30", "descHtml": "<p>Two antivirus engines flagged pieces of the official GNU Emacs 31.1\nWindows binaries this September: McAfee quarantining preloaded .eln\nfiles at startup (bug#81750), and separately, a\nTrojan:Win32/Suschil!rfn report on the distributed zip itself\n(help-gnu-emacs, active since September 8). As the volunteer who\nbuilds and publishes these Windows binaries, I went looking for an\nactual defect: a full static-analysis pass across the shipped\nMINGW64 and UCRT64 sets (PE structure, entropy, import tables, and\na byte-for-byte trace of the one specifically-reported export back\nto its real source) found nothing. I shipped a second release,\nbuilt without native compilation, specifically to test whether\nremoving the suspected trigger helps – a live experiment, not a\nfix, and I said so plainly to the mailing lists and to the FSF.\nThis talk walks through that investigation: what static analysis\ncan and can&#x27;t prove about a false-positive claim, what I found and\nwhat I didn&#x27;t, and what it looks like to narrate an unresolved\nproblem honestly in public rather than waiting for a tidy ending\nbefore saying anything. It closes with what&#x27;s still open as of\ntalk time – including a small, telling case of two VirusTotal\nscan counts for the same file that don&#x27;t agree with each other,\nand what that says about trusting a single number.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Corwin Brust is a GNU volunteer who builds and publishes the\nofficial GNU Emacs Windows binary releases. This talk is a field\nreport from an active, unresolved antivirus false-positive\ninvestigation into this year&#x27;s Windows 31.1 release – what got\nchecked, what didn&#x27;t turn up an answer, and what shipped anyway\nwhile the question stays open.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:corwin@bru.st?subject=Comment%20for%20EmacsConf%202023%20virus%3A%20It%27s%20Probably%20Not%20a%20Virus\" target=\"_blank\" rel=\"noopener\">corwin@bru.st<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t27", "s": 430, "e": 450, "dur": 20, "overlaps": [{"title": "The Emacs Planning Habits of a Questionably Effective Person: My 40-year journey of planning with Emacs, Org Mode, paper journals, etc.", "speaker": "George Jones", "track": "General", "start": "07:10", "end": "07:30", "mins": 20, "startIso": "2026-12-12T14:10:00Z", "endIso": "2026-12-12T14:30:00Z"}], "startIso": "2026-12-12T14:10:00Z", "endIso": "2026-12-12T14:30:00Z"}], "startIso": "2026-12-12T14:10:00Z", "endIso": "2026-12-12T14:30:00Z"}, {"type": "break", "major": false, "start": "07:30", "end": "07:45", "s": 450, "e": 465, "mins": 15, "startIso": "2026-12-12T14:30:00Z", "endIso": "2026-12-12T14:45:00Z"}, {"type": "slot", "competing": true, "start": "07:45", "end": "09:10", "s": 465, "e": 550, "gen": [{"track": "General", "title": "Multi-dimensional information processing with Emacs and Emacspeak: a blind man's perspective", "speaker": "Arkadiusz", "url": "https://emacsconf.org/2026/talks/emacspeak", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-emacspeak.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-emacspeak", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-emacspeak--multidimensional-information-processing-with-emacs-and-emacspeak-a-blind-mans-perspective--main.webm", "day": "2026-12-12", "start": "07:45", "end": "08:25", "descHtml": "<p>Emacs is a tool that is extremely suitable to be operated by a fully\nblind person. In this talk I would like to demonstrate one of its\nstrongest features, which is audio font locking. Using this mechanism\nthe user can get information in two dimensions, that is: &quot;Information\nsnippet&quot; as well as its metadata, carried by the font. In this talk, I\nwould like to briefly compare how blind people retrieve information\nversus how the sighted do it, then briefly compare Emacs to other\ntraditional tools. At the end I am going to showcase a couple of\npractical points: messages management with Telega, file navigation with\nDired and retrieving contact data with BBDB, all while using only speech\nand sounds.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20emacspeak%3A%20Multi-dimensional%20information%20processing%20with%20Emacs%20and%20Emacspeak%3A%20a%20blind%20man%27s%20perspective\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Q&amp;A open for participation", "id": "t2", "s": 465, "e": 505, "dur": 40, "overlaps": [{"title": "[Panel] Improving the Emacs Community: Onboarding, Participation, and Growth", "speaker": "Participants", "track": "Development", "start": "07:45", "end": "08:25", "mins": 40, "startIso": "2026-12-12T14:45:00Z", "endIso": "2026-12-12T15:25:00Z"}], "startIso": "2026-12-12T14:45:00Z", "endIso": "2026-12-12T15:25:00Z"}, {"track": "General", "title": "Emacslisten: Controlling Emacs by voice", "speaker": "Erik Präntare", "url": "https://emacsconf.org/2026/talks/listen", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-listen.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-listen", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-listen--controlling-emacs-by-voice-using-emacslisten--erik-prntare--main.webm", "day": "2026-12-12", "start": "08:40", "end": "08:55", "descHtml": "<p>After getting a repetitive strain injury that made keyboards painful,\nI started using voice to do my computing.  I switched to Emacs, as I\nneeded an environment I could shape to my needs.<\/p>\n\n<p>Existing integrations for voice recognition in Emacs were clunky, so I\nstarted implementing my own.  This eventually culminated in\nEmacslisten, an environment for driving Emacs by voice.<\/p>\n\n<p>This talk will present Emacslisten.  The focus is on phony, the core\npackage that makes it possible to define voice command languages\ndirectly in Elisp, allowing full use of the Emacs ecosystem when\nbuilding your language.<\/p>\n\n<h2>Links<\/h2>\n\n<p>Emacslisten: <a href=\"https://emacslisten.org\" target=\"_blank\" rel=\"noopener\">https://emacslisten.org<\/a><\/p>\n\n<p>Phony: <a href=\"https://github.com/ErikPrantare/phony.el\" target=\"_blank\" rel=\"noopener\">https://github.com/ErikPrantare/phony.el<\/a><\/p>\n\n<p>Emacslisten chat room: <a href=\"https://matrix.to/#/#emacslisten:matrix.org\" target=\"_blank\" rel=\"noopener\">https://matrix.to/#/#emacslisten:matrix.org<\/a><\/p>\n\n<h2>About the speaker<\/h2>\n\n<p>My name is Erik Präntare.  I am currently pursuing a PhD in static\nprogram analysis.  Emacs is my operating system.<\/p>", "status": "Ready to stream", "id": "t3", "s": 520, "e": 535, "dur": 15, "overlaps": [{"title": "[Panel] Improving the Emacs Community: Onboarding, Participation, and Growth", "speaker": "Participants", "track": "Development", "start": "08:40", "end": "08:55", "mins": 15, "startIso": "2026-12-12T15:40:00Z", "endIso": "2026-12-12T15:55:00Z"}], "startIso": "2026-12-12T15:40:00Z", "endIso": "2026-12-12T15:55:00Z"}], "dev": [{"track": "Development", "title": "[Panel] Improving the Emacs Community: Onboarding, Participation, and Growth", "speaker": "Participants", "url": "https://emacsconf.org/2026/talks/community", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-community.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-community", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-community--community-brainstorming--participants--main.webm", "day": "2026-12-12", "start": "07:45", "end": "09:10", "descHtml": "<p>The discussion idea was born from perpetual Sacha&#x27;s interest in\nmaking Emacs community a better place.<\/p>\n\n<p>GNU Emacs and the community around it has no shortage of history.\nHowever, different groups of Emacs users prefer using different media\nto communicate - between the traditional mailing lists to newer\ninternational platforms like YouTube, or country-specific forums.\nHere, we would like to bring Emacs users representing various\nsub-communities together, so that we can learn from each other and\nhopefully come up with new ideas.<\/p>\n\n<p>Questions:<\/p>\n\n<ol>\n<li><p>What made you start using Emacs, and what kept you using it?<\/p><\/li>\n<li><p>What took you from using Emacs to actively contributing to the\ncommunity - participating in forums, writing Elisp, organizing\nmeetups, answering questions?<\/p><\/li>\n<li><p>How does Emacs show up for you in real life - colleagues, meetups,\nfriends? How did those connections form?<\/p><\/li>\n<li><p>If you know other software communities, what&#x27;s one thing Emacs could\nlearn from them?<\/p><\/li>\n<li><p>What&#x27;s one concrete thing you wish existed in the Emacs community a\nyear from now?<\/p><\/li>\n<\/ol>\n\n\n<p><strong>Note that you can ask other questions not limited to the above\nduring public Q&amp;A session after the panel discussion<\/strong><\/p>\n\n<p>Related: <a href=\"https://lists.gnu.org/archive/html/emacsconf-org/2026-08/msg00006.html\" target=\"_blank\" rel=\"noopener\">https://lists.gnu.org/archive/html/emacsconf-org/2026-08/msg00006.html<\/a><\/p>\n\n<p><strong>Responses in written form<\/strong>:<\/p>\n\n<p>We invite all the Emacs users to participate in the discussion\nasynchronously, in addition to the live Q&amp;A session. Both before and\nafter the conference. See <a href=\"https://emacsconf.org/2026/discussion/\" target=\"_blank\" rel=\"noopener\">this announcement<\/a>.\nThe written answers will be collected below.<\/p>\n\n<ol>\n<li><p><a href=\"https://sachachua.com/blog/2026/11/emacsconf-thinking-about-the-community-panel/\" target=\"_blank\" rel=\"noopener\">Sacha Chua - EmacsConf: Thinking about the community panel<\/a><\/p><\/li>\n<li><p><a href=\"https://protesilaos.com/codelog/2026-11-08-emacsconf-community-panel-comments/\" target=\"_blank\" rel=\"noopener\">Protesilaos Stavrou - EmacsConf 2026 community panel comments I made<\/a><\/p><\/li>\n<li><p><a href=\"https://www.shemshak.org/~amin/emacsconf-2026-community-panel-comments.html\" target=\"_blank\" rel=\"noopener\">Amin Bandali - EmacsConf 2026 community panel - my comments<\/a><\/p><\/li>\n<li><p><a href=\"https://gsilvers.github.io/me/posts/20261129-emacs-conf.html\" target=\"_blank\" rel=\"noopener\">./greg.out - Emacs Conference - Myself and Panel Questions<\/a><\/p><\/li>\n<li><p>Response from Benjamin Leis<\/p><\/li>\n<li><p>\nChristoph Herzog\nI find the Emacs community generally friendly and helpful. However, I&#x27;m\na bit undecided where I could contribute. I&#x27;m not a total Emacs beginner\nbut I&#x27;m also not really advanced and I&#x27;m not generally on social media. \nI think the community is a bit scattered with a certain emphasis in\nmostly commercial platforms like Reddit and Emacs.stackexchange. I look\nat these but I&#x27;m reluctant to subscribe.  <a href=\"https://www.emacswiki.org/\" target=\"_blank\" rel=\"noopener\">https://www.emacswiki.org/<\/a> has\na rich heritage but it seems almost dead these days. I&#x27;m unsure what to\nthink of  <a href=\"https://wikemacs.org\" target=\"_blank\" rel=\"noopener\">https://wikemacs.org<\/a>.  The one place I&#x27;m visiting regularly\nis, of course, planet emacslife, which is awesome and I appreciate very\nmuch the effort by Sacha Chua. However, as it is a blog aggregator and I\ndo not have a blog currently, it is for consumption only. I&#x27;m aware of\nWorg and I wish something like that existed for Emacs in general.<\/p>\n\n<p>Apart from Emacs-orgmode there are two other GNU mailing lists that\ncould be promoted to be major contact points for interested Emacs users:\nhelp-gnu-emacs and Emacs-tangents (may be the latter could be renamed in\nsomething like Emacs discussion or they could be fused?). My idea would\nbe to promote them more emphatically as the contact points for Emacs\nrelated stuff much in the way formerly Discord was and now Github\ndiscussions is promoted as a meeting point for the Doom Emacs community.\nOne could put these mailing lists&#x27; addresses on the top of the Worg and\nthe GNU Emacs webpages saying &quot;hey, that&#x27;s our &#x27;official meeting\npoints!&quot; I know that many people consider mailing lists old-fashioned\nbut then as the terms of use with Reddit and Stackexchange have been\nconsiderably worsening in recent time may be the old horses get a new\nchance? Or may be an alternative would work better?\n<\/p><\/li>\n<li><p><a href=\"https://recursewithless.net/emacs/emacs-community-onboarding.html\" target=\"_blank\" rel=\"noopener\">Richard Lawrence - Thoughts on the Emacs community<\/a><\/p><\/li>\n<\/ol>\n\n\n<p>See also this <a href=\"https://www.reddit.com/r/emacs/comments/1y7j8bj/share_your_thoughts_about_llm_and_emacs_community/\" target=\"_blank\" rel=\"noopener\">Reddit discussion<\/a><\/p>\n\n<p><strong>About speakers<\/strong>:<\/p>\n\n<p><em>Amin Bandali<\/em>: Amin is an Emacs developer and a long-time GNU &amp; FSF\n  volunteer and EmacsConf organizer among other things.  He reads and\n  writes a number of computer and human languages in Emacs, including\n  his mother tongue, Persian, thanks to Emacs&#x27; excellent support for\n  bidirectional text editing.<\/p>\n\n<p><em>Bart Bunting<\/em>: Bart Bunting is a long-term Emacspeak user who\n  casually develops a fork that works on Windows - Emacsvox. He depends\n  on speech access, encountered barriers that took them away from Emacs\n  (had to use Windows), and found a way back and into contributing.<\/p>\n\n<p><em>Bashbunni<\/em>: Bashbunni is a coder; free/libre software lover; breaker\n  of things; and, of course, (Doom) Emacs user. And she has a youtube\n  channel.<\/p>\n\n<p><em>Jeff Trull<\/em>: Jeff is organizing Emacs SF meetup and often hangs out\n  across various online Emacs meetups.  He is an embedded C++\n  consultant, and likes math and electronic circuits.<\/p>\n\n<p><em>Protesilaos (Prot)<\/em>: I am pretty sure that most of us heard about\n  Prot. An Emacs user, philosopher, hermit, Outstanding New Free\n  Software Contributor (as of 2021, awarded by FSF).<\/p>\n\n<p><em>Qifan Wang (LdBeth)<\/em>: Qifan Wang (or LdBeth) is a moderator of Emacs\n  China. He is interested in array programming languages, computer\n  typesetting and history of computing.<\/p>\n\n<p><em>Sacha Chua<\/em>: Sacha Chua puts together the weekly Emacs News, helps\n  run EmacsConf and the Planet Emacslife aggregator, and has been\n  blogging about Emacs for more than twenty-five years.<\/p>\n\n<p><em>Tilmann Singer<\/em>: Tilmann is an organizer of Emacs Berlin meetups -\n  one of the most active meetups we have across the globe.<\/p>", "status": "Now playing on the conference livestream", "id": "t28", "s": 465, "e": 550, "dur": 85, "overlaps": [{"title": "Multi-dimensional information processing with Emacs and Emacspeak: a blind man's perspective", "speaker": "Arkadiusz", "track": "General", "start": "07:45", "end": "08:25", "mins": 40, "startIso": "2026-12-12T14:45:00Z", "endIso": "2026-12-12T15:25:00Z"}, {"title": "Emacslisten: Controlling Emacs by voice", "speaker": "Erik Präntare", "track": "General", "start": "08:40", "end": "08:55", "mins": 15, "startIso": "2026-12-12T15:40:00Z", "endIso": "2026-12-12T15:55:00Z"}], "startIso": "2026-12-12T14:45:00Z", "endIso": "2026-12-12T16:10:00Z"}], "startIso": "2026-12-12T14:45:00Z", "endIso": "2026-12-12T16:10:00Z"}, {"type": "slot", "competing": false, "start": "09:10", "end": "09:40", "s": 550, "e": 580, "gen": [{"track": "General", "title": "ltx-talk: Accessible presentations with ox-beamer", "speaker": "Pedro A. Aranda and Roger Schürch (he)", "url": "https://emacsconf.org/2026/talks/ltx-talk", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-ltx-talk.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-ltx-talk", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-ltx-talk--ltxtalk-accessible-presentations-with-oxbeamer--pedro-a-aranda-and-roger-schrch--main.webm", "day": "2026-12-12", "start": "09:10", "end": "09:40", "descHtml": "<p>LaTeX&#x27; Beamer is one of several ways how users can turn Org files into presentations, and\nOrg&#x27;s Beamer export has been used by lecturers to create slides for university course\ncontent. Recent policy changes in the United States and the European Union request that\ncourse materials be delivered as tagged, accessible PDFs. LaTeX Beamer is not compatible\nwith these requirements, but ltx-talk, a modern LuaLaTeX package based on Beamer can\nproduce fully tagged PDFs.<\/p>\n\n<p>We describe the process that brought ltx-talk export support to Org mode. We then show\nsome of the features of the export backend and ltx-talk, and the current limitations.\nBecause ltx-talk is relatively new and under development itself, we conclude with a call\nfor help to further improve Org&#x27;s support of accessible PDFs on ox-beamer (and, why not,\nox-latex) and ensure future compatibility and feature completeness.<\/p>\n\n<p>About the speakers:<\/p>\n\n<p>Pedro A. Aranda (he), currently maintaining ox-latex and ox-beamer in\nOrg mode. I came from LaTeX + Emacs to Org mode and have been using ox-beamer\nand ox-latex for a long time and wanted to give back. After some patches, and\na lo of patience to get better font configuration for LuaLaTeX, I felt\nI could go ahead and take care of them. I&#x27;m in the process of switching to\nltx-talk for my presentations using ox-beamer.<\/p>\n\n<p>Roger Schürch is an Associate Professor in the Department of Entomology, Virginia Tech.\nRoger relied heavily on Org Babel with R and Beamer export to create slides for his\nlectures. Prompted by accessibility policy changes at the university, he sought a way to\nproduce tagged PDFs and consequently wrote the initial feature request on the Org mailing\nlist to add an Org export backend for ltx-talk. He then tested Pedro&#x27;s implementation and\nis now using ltx-talk export to produce his slides.<\/p>", "status": "Ready to stream", "id": "t4", "s": 550, "e": 580, "dur": 30, "overlaps": [], "startIso": "2026-12-12T16:10:00Z", "endIso": "2026-12-12T16:40:00Z"}], "dev": [], "startIso": "2026-12-12T16:10:00Z", "endIso": "2026-12-12T16:40:00Z"}, {"type": "break", "major": true, "start": "09:40", "end": "11:00", "s": 580, "e": 660, "mins": 80, "startIso": "2026-12-12T16:40:00Z", "endIso": "2026-12-12T18:00:00Z"}, {"type": "slot", "competing": true, "start": "11:00", "end": "11:20", "s": 660, "e": 680, "gen": [{"track": "General", "title": "Plots with ROOTs and SHAPEs: Resilient data visualization with Emacs, Org and gnuplot", "speaker": "Lukas C. Bossert (he/him)", "url": "https://emacsconf.org/2026/talks/plots", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-plots.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-plots", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-plots--plots-with-roots-resilient-data-visualization-with-emacs-org-and-gnuplot--lukas-c-bossert--main.webm", "day": "2026-12-12", "start": "11:00", "end": "11:20", "descHtml": "<p>A figure in a report is easy to copy—and surprisingly easy to detach\nfrom the data, decisions and code that produced it. What would change if\nthe plot were a reproducible result of the document rather than an image\npasted into it?<\/p>\n\n<p>This talk develops a small report in Org mode, moving from a named table\nto gnuplot figures and publication outputs. Working in Doom Emacs, I\nwill demonstrate direct table plotting, explicit plotting code with Org\nBabel, and reusable figure styles through Noweb references. A single\ncorrected value provides the central demonstration: after re-execution,\nthe figure and calculated summary change together, while the\ninterpretation still requires human review.<\/p>\n\n<p>The workflow is guided by ROOT [1] —Robust, Open, Ongoing and\nTime-tested— my framework for thinking about resilient technologies.\nRather than equating resilience with the age of a tool, I ask whether a\nworkflow can be inspected, understood, repaired and handed over. Keeping\ndata, plotting instructions and explanation connected is one practical\nresponse.<\/p>\n\n<p>The talk also addresses the less glamorous parts of reproducibility:\nhidden session state, stale results, external dependencies, output\nformats and the difference between regenerating a figure and exporting a\ndocument.<\/p>\n\n<p>Participants will leave with a small Org-based example and a pattern\nthey can adapt for research reports, teaching materials or personal\ndata. Basic familiarity with Org mode is helpful; no prior experience\nwith gnuplot is required. The demonstration uses Doom Emacs, but the\nunderlying workflow is not Doom-specific.<\/p>\n\n<p>[1] <a href=\"https://doi.org/10.5281/zenodo.17157587\" target=\"_blank\" rel=\"noopener\">https://doi.org/10.5281/zenodo.17157587<\/a><\/p>\n\n<p>Disclosure: AI was used while making the presentation in order to\nmatch the audio recording with the org-notebook steps and create a\ntimeline for video editing.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Lukas C. Bossert works in research data management at RWTH Aachen\nUniversity’s IT Center and PI at Rhine-Ruhr Center for Scientific Data\nLiteracy. In “Plots with ROOTs and SHAPEs ...” Lukas demonstrates a\nreport-building workflow that keeps data, plotting instructions and\nexplanations connected through Emacs, Org and gnuplot.<\/p>\n\n<p>Lukas C. Bossert would like to thank the Federal Government and the\nFederal Ministry of Research, Technology and Space for their initiative\nwithin the framework of the Data Literacy Centers -  project number\n16DKZ2030E.<\/p>", "status": "Ready to stream", "id": "t5", "s": 660, "e": 680, "dur": 20, "overlaps": [{"title": "Emacs as my portable user space across operating platforms", "speaker": "Mohammed Ismail Ansari (myTerminal)", "track": "Development", "start": "11:00", "end": "11:15", "mins": 15, "startIso": "2026-12-12T18:00:00Z", "endIso": "2026-12-12T18:15:00Z"}], "startIso": "2026-12-12T18:00:00Z", "endIso": "2026-12-12T18:20:00Z"}], "dev": [{"track": "Development", "title": "Emacs as my portable user space across operating platforms", "speaker": "Mohammed Ismail Ansari (myTerminal)", "url": "https://emacsconf.org/2026/talks/portable", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "", "qaLabel": "", "pad": "https://pad.emacsconf.org/2026-portable", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-portable--emacs-as-my-portable-user-space-across-operating-platforms--mohammed-ismail-ansari--main.webm", "day": "2026-12-12", "start": "11:00", "end": "11:15", "descHtml": "<p>In the talk, I&#x27;ll cover my brief experience using Emacs across three\nmajor operating systems, how it influenced the other tools within my\ntoolset, my effort to share my configuration with the rest of us, and\neventually super-emacs: my attempt at a minimal but feature-full\nstarter pack for Emacs that I&#x27;ve been maintaining for over a decade\nnow.<\/p>\n\n<p>About the speaker: I, Mohammed Ismail Ansari (aka myTerminal), come\nfrom an academic background in Electronics Engineering, and have been\nworking professionally as a software engineer since seventeen years.\nI love to create and experiment with all kinds of machines, not just\ncomputers, enjoying the exploration and tinkering process. In the\nrecent years I&#x27;ve also discovered my interest in personal\nproductivity, and pairing them with some of the core elements within\nmy toolset, including Linux, Emacs, and many other open-source\nsoftware everything fits in place as if it was supposed to be.<\/p>", "status": "Ready to stream", "id": "t29", "s": 660, "e": 675, "dur": 15, "overlaps": [{"title": "Plots with ROOTs and SHAPEs: Resilient data visualization with Emacs, Org and gnuplot", "speaker": "Lukas C. Bossert (he/him)", "track": "General", "start": "11:00", "end": "11:15", "mins": 15, "startIso": "2026-12-12T18:00:00Z", "endIso": "2026-12-12T18:15:00Z"}], "startIso": "2026-12-12T18:00:00Z", "endIso": "2026-12-12T18:15:00Z"}], "startIso": "2026-12-12T18:00:00Z", "endIso": "2026-12-12T18:20:00Z"}, {"type": "break", "major": false, "start": "11:20", "end": "11:30", "s": 680, "e": 690, "mins": 10, "startIso": "2026-12-12T18:20:00Z", "endIso": "2026-12-12T18:30:00Z"}, {"type": "slot", "competing": true, "start": "11:30", "end": "12:05", "s": 690, "e": 725, "gen": [{"track": "General", "title": "Personal task management under stress (with Org mode)", "speaker": "Ihor Radchenko", "url": "https://emacsconf.org/2026/talks/tasks", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-tasks.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-tasks", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-tasks--personal-task-management-under-stress-with-org-mode--ihor-radchenko--main.webm", "day": "2026-12-12", "start": "11:35", "end": "12:05", "descHtml": "<p>Ever had tasks piling up at work, then family matters on top, all with critical deadlines you cannot miss? Such moments are often the entry point to exploring GTD, P.A.R.A., pomodoro, time blocking, time budgeting, and whatnot. However, fancy personal task management techniques often sound logical and appealing, but quickly fall apart in real life. Worse, they make your life more difficult because they encourage recording <strong>even more tasks<\/strong> that will never be completed and only pile up, diluting what really matters. The truth is – you cannot complete every possible task and explore every possible idea in your life. Not even in the short term, because emergencies do happen. To be useful, personal task management should handle failures, emergencies, and a plain lack of time and energy. In this talk, I will introduce the key principles that took me years of task management to discover; and that I wish I had known from the beginning. I will also show the detailed workflows I built for myself, with Org mode, for Org mode maintenance and for my real life job. This is not a package, but ideas, and workflows that can be personalized as much as anything in Emacs.<\/p>\n\n<p><strong>Slides<\/strong>: <a href=\"https://github.com/yantar92/emacsconf-2026-tasks\" target=\"_blank\" rel=\"noopener\">https://github.com/yantar92/emacsconf-2026-tasks<\/a><\/p>\n\n<h2>Responses<\/h2>\n\n<ul>\n<li><a href=\"https://curious.port111.com/2026/11/30/todo-or-not-todo-that.html\" target=\"_blank\" rel=\"noopener\">* TODO or not * TODO, that is the question. - George Jones<\/a><\/li>\n<\/ul>", "status": "Quality check", "id": "t6", "s": 695, "e": 725, "dur": 30, "overlaps": [{"title": "Emacs everywhere: A fun romp through esoteric operating systems", "speaker": "Aaron Grothe (he/him)", "track": "Development", "start": "11:35", "end": "11:50", "mins": 15, "startIso": "2026-12-12T18:35:00Z", "endIso": "2026-12-12T18:50:00Z"}], "startIso": "2026-12-12T18:35:00Z", "endIso": "2026-12-12T19:05:00Z"}], "dev": [{"track": "Development", "title": "Emacs everywhere: A fun romp through esoteric operating systems", "speaker": "Aaron Grothe (he/him)", "url": "https://emacsconf.org/2026/talks/os", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-os.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-os", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-os--emacs-everywhere-a-fun-romp-through-esoteric-operating-systems--aaron-grothe--main.webm", "day": "2026-12-12", "start": "11:30", "end": "11:50", "descHtml": "<p>One of the greatest running jokes and truest philosophies in the tech world is that Emacs isn’t just a text editor; it’s an operating system that happens to lack a good text editor. But a corollary to this philosophy is that the real Emacs can run on virtually any operating system ever conceived.Or can it?\nThis talk is a lighthearted, deeply technical, and fun exploration of running full, uncompromised GNU Emacs on some of the most esoteric, vintage, and fringe operating systems in existence. If you have ever wondered whether a legendary text editor from the 1970s can comfortably coexist with modern hobbyist kernels or forgotten platforms, this is the session for you.<\/p>\n\n<p>The Journey Across the Fringe<\/p>\n\n<p>We will kick off our adventure by looking past the usual Linux, macOS, and Windows environments to explore how Emacs behaves in the wild. Our tour will take us across a fascinating spectrum of platforms, including:<\/p>\n\n<ul>\n<li>Haiku OS: The spiritual successor to BeOS, known for its incredible snappiness and unique interface design.<\/li>\n<li>ReactOS: The open-source effort to build an operating system binary-compatible with Windows NT.<\/li>\n<li>AROS (Amiga Research Operating System): Keeping the legendary Amiga spirit alive on modern hardware.<\/li>\n<li>GNU Hurd: The long-standing microkernel-based alternative to the Linux kernel, staying true to the core GNU philosophy.<\/li>\n<li>Termux on Android: Bridging the gap between pocket mobile computing and serious Unix environments.<\/li>\n<\/ul>\n\n\n<p>By examining these systems, the goal isn&#x27;t just to marvel at technical trivia, but to discover the genuine boundaries of where Emacs succeeds, where it struggles, and what these edge cases reveal about portability and modern software design.The Redox OS Frontier and the WASM StopgapNo exploration of modern alternative operating systems would be complete without looking at Redox OS, an innovative, microkernel-based operating system written entirely in Rust. Currently, Redox OS cannot run a native version of Emacs out of the box.<\/p>\n\n<p>However, necessity is the mother of invention. To ensure nobody leaves without their text editor fix, we will demonstrate running Emacs compiled to WebAssembly (WASM) directly inside a browser on Redox OS. While we anticipate native Redox OS support arriving in the next 18 to 24 months, WASM serves as a brilliant, functional stopgap in the meantime.<\/p>\n\n<p>Conclusion<\/p>\n\n<p>Emacs in the 2020s is entirely a choice, just as choosing to daily-drive or tinker with an esoteric operating system is a choice. Together, they form an unexpectedly delightful combination for hackers, hobbyists, and digital archaeologists alike.Attendees will leave this talk with a fresh appreciation for software portability, a smile on their faces, and perhaps a new spark of inspiration to find a weird operating system for their own weekend tinkering.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Welcome, brave souls, to an eccentric journey into digital omnipresence! While others debate modern IDEs, true enlightenment lies in the extensible glory of Emacs. But why stop at mainstream systems? Today, we boldly venture where few dare to tread: running Emacs on obscure, esoteric operating systems Haiku, ReactOS and others.  Prepare for a delightfully chaotic exploration of stubborn survival and our ultimate, unstoppable blueprint for total world domination—one bizarre kernel at a time. Resistance is futile!  Aaron Grothe has been a developer for years and has been an Emacs users for a very long time.  It was his first full screen editor and it will probably be his last :-)<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:ajgrothe@yahoo.com?subject=Comment%20for%20EmacsConf%202023%20os%3A%20Emacs%20everywhere%3A%20A%20fun%20romp%20through%20esoteric%20operating%20systems\" target=\"_blank\" rel=\"noopener\">ajgrothe@yahoo.com<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t30", "s": 690, "e": 710, "dur": 20, "overlaps": [{"title": "Personal task management under stress (with Org mode)", "speaker": "Ihor Radchenko", "track": "General", "start": "11:35", "end": "11:50", "mins": 15, "startIso": "2026-12-12T18:35:00Z", "endIso": "2026-12-12T18:50:00Z"}], "startIso": "2026-12-12T18:30:00Z", "endIso": "2026-12-12T18:50:00Z"}], "startIso": "2026-12-12T18:30:00Z", "endIso": "2026-12-12T19:05:00Z"}, {"type": "slot", "competing": false, "start": "12:05", "end": "12:15", "s": 725, "e": 735, "gen": [], "dev": [{"track": "Development", "title": "My Space Cadet Deck - an Android Stream Deck replacement with deep Emacs integration", "speaker": "Andy Drop (he/him)", "url": "https://emacsconf.org/2026/talks/cadet", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-cadet.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-cadet", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-cadet--my-space-cadet-deck-an-android-stream-deck-replacement-with-deep-emacs-integration--andy-drop--main.webm", "day": "2026-12-12", "start": "12:05", "end": "12:15", "descHtml": "<p>After spending more time configuring my original Stream Deck than\nactually using it, I realized I’d rather build my own from scratch—just\nto spend even more time configuring it.<\/p>\n\n<p>This talk is a love letter to over-engineering. I’ll walk you through\nhow I turned an old Android tablet into a programmable macro pad,\ncomplete with custom Emacs keybindings, because why use a keyboard when\nyou can tap a screen like a caffeinated octopus?<\/p>\n\n<p>Expect:<\/p>\n\n<ul>\n<li><em>Software hacks<\/em> (SDD (Swearword Driven development), and questionable\nlife choices).<\/li>\n<li><em>Emacs sorcery<\/em> (yes, it /does/ control my music, launch terminals,\nand occasionally insult me).<\/li>\n<li><em>Self-deprecating humor<\/em> (because if I can’t laugh at my own failures,\nwho can?).<\/li>\n<\/ul>\n\n\n<p>Warning: May cause sudden urges to automate everything. Side effects\ninclude increased caffeine consumption, mild obsession with keyboards,\nand the occasional existential crisis when you realize you’ve spent\nthree hours tweaking a button that saves you 10 seconds.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>I&#x27;m a passionate Emacs user and developer, tinkering with hardware to\nintegrate it with Emacs. My talk introduces the SpaceCadet Deck, my\nAndroid-based Stream Deck alternative, and its deep integration with\nEmacs. I&#x27;ll share my intention of building this customizable input\ndevice, highlighting its potential to enhance workflows. Expect live\ndemos and practical tips.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:SpaceCadet@plaindrops.de?subject=Comment%20for%20EmacsConf%202023%20cadet%3A%20My%20Space%20Cadet%20Deck%20-%20an%20Android%20Stream%20Deck%20replacement%20with%20deep%20Emacs%20integration\" target=\"_blank\" rel=\"noopener\">SpaceCadet@plaindrops.de<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t31", "s": 725, "e": 735, "dur": 10, "overlaps": [], "startIso": "2026-12-12T19:05:00Z", "endIso": "2026-12-12T19:15:00Z"}], "startIso": "2026-12-12T19:05:00Z", "endIso": "2026-12-12T19:15:00Z"}, {"type": "break", "major": false, "start": "12:15", "end": "12:20", "s": 735, "e": 740, "mins": 5, "startIso": "2026-12-12T19:15:00Z", "endIso": "2026-12-12T19:20:00Z"}, {"type": "slot", "competing": true, "start": "12:20", "end": "12:45", "s": 740, "e": 765, "gen": [{"track": "General", "title": "How I solved Org Mode's biggest mobile problems", "speaker": "bashbunni (she/her)", "url": "https://emacsconf.org/2026/talks/mobile", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-mobile.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-mobile", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-mobile--how-i-fixed-org-modes-biggest-mobile-and-collaboration-problems--bashbunni--main.webm", "day": "2026-12-12", "start": "12:20", "end": "12:35", "descHtml": "<p>Productivity apps are one of the first project ideas that come to mind for new developers. Clearly, staying organized is a problem that a lot of people have and feel that what’s out there isn’t quite meeting their needs. On top of that, many existing task management systems require a lot of upkeep. Since first trying org mode in 2024, I knew immediately that this would bring value to my workflow. It’s quick to make, modify, label, and find tasks and org agenda takes care of making it all cohesive with smaller scoped task views so you’re not overwhelmed. It was all great until the first hurdle arose: how do I share the status of these things with my teammates? Then the next: how can I update tasks on the go from my phone? For a while I mostly ignored those issues and kept using it anyway. This month I decided to tackle those problems head on and see if there is truly a viable way to make org mode seamlessly integrate into more team-based or remote workflows. Here’s what I found.<\/p>\n\n<p>Related links:<\/p>\n\n<ul>\n<li><a href=\"https://github.com/bashbunni/webDAV-organice\" target=\"_blank\" rel=\"noopener\">bashbunni/webDAV-organice: Example files for self hosting Organice with WebDav · GitHub<\/a><\/li>\n<li><a href=\"https://www.youtube.com/watch?v=XkAsmjwE8h4\" target=\"_blank\" rel=\"noopener\">My Personal Intranet to Replace Cloud Subscriptions - YouTube<\/a><\/li>\n<\/ul>\n\n\n<p>About the speaker:<\/p>\n\n<p>bashbunni is a software developer and content creator. She shares her live process of learning and tinkering with new programs on Twitch and YouTube. Her community is a space for thoughtful discussion on overlooked ethical and privacy issues in tech, reminding her audience to hold companies accountable and keep a healthy amount of skepticism. She uses her platforms to support open source projects and help increase adoption of those tools. Recently, she has created content to bring attention to Doom Emacs, NixOS, and Elm. She shares her software development learning journey to encourage others in their pursuits.<\/p>", "status": "Quality check", "id": "t7", "s": 740, "e": 755, "dur": 15, "overlaps": [{"title": "El Remoto: browse any GitHub repos without cloning them", "speaker": "Ag (he/him)", "track": "Development", "start": "12:30", "end": "12:35", "mins": 5, "startIso": "2026-12-12T19:30:00Z", "endIso": "2026-12-12T19:35:00Z"}], "startIso": "2026-12-12T19:20:00Z", "endIso": "2026-12-12T19:35:00Z"}], "dev": [{"track": "Development", "title": "El Remoto: browse any GitHub repos without cloning them", "speaker": "Ag (he/him)", "url": "https://emacsconf.org/2026/talks/remoto", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-remoto.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-remoto", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-remoto--el-remoto-browse-any-github-repos-without-cloning-them--ag--main.webm", "day": "2026-12-12", "start": "12:30", "end": "12:45", "descHtml": "<p>Imagine being able to <code>C-x C-f<\/code> and just browse any\nGitHub repo as if it is a local directory. Well, turns out that&#x27;s doable.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>My name is Ag (he/him). I am a die-hard vimmer. I use Emacs because it\nvims better #truestory.<\/p>", "status": "Ready to stream", "id": "t32", "s": 750, "e": 765, "dur": 15, "overlaps": [{"title": "How I solved Org Mode's biggest mobile problems", "speaker": "bashbunni (she/her)", "track": "General", "start": "12:30", "end": "12:35", "mins": 5, "startIso": "2026-12-12T19:30:00Z", "endIso": "2026-12-12T19:35:00Z"}], "startIso": "2026-12-12T19:30:00Z", "endIso": "2026-12-12T19:45:00Z"}], "startIso": "2026-12-12T19:20:00Z", "endIso": "2026-12-12T19:45:00Z"}, {"type": "break", "major": false, "start": "12:45", "end": "12:50", "s": 765, "e": 770, "mins": 5, "startIso": "2026-12-12T19:45:00Z", "endIso": "2026-12-12T19:50:00Z"}, {"type": "slot", "competing": true, "start": "12:50", "end": "13:20", "s": 770, "e": 800, "gen": [{"track": "General", "title": "Hyperbole, My Dear Watson", "speaker": "Charlie Holland (he/him/his)", "url": "https://emacsconf.org/2026/talks/hyperbole", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-hyperbole.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-hyperbole", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-hyperbole--hyperbole-my-dear-watson--charlie-holland--main.webm", "day": "2026-12-12", "start": "12:50", "end": "13:12", "descHtml": "<p>In the talk, I want to build the same set of notes twice, once in plain Org\nand once in Org + GNU Hyperbole, and this talk will demonstrate the utility\nof adding Hyperbole to the typical org workflow. The subject matter (the\nthing I&#x27;m taking notes on in the demo) is the Sherlock Holmes canon, which\nI selected deliberately as it contains sixty public-domain stories, on\nProject Gutenberg as plain text.  This avoids copyright issues and also\nallows users to follow along with a note taking workflow on a complex\nresource for free.<\/p>\n\n<p>The thesis is that Org simply &#x27;reads&#x27; text, while Hyperbole&#x27;s added value\nis that it &#x27;recognizes&#x27; text. In Org, a link is markup you have to\nexplicitly type into a document, whereas in Hyperbole it is a pattern\nalready in the text you read or type, and becomes live in any buffer (org,\nmarkdown, eww, epud, etc…).<\/p>\n\n<p>My contrived note taking on the Sherlock canon will make the benefits of\nHyperbole clear.<\/p>\n\n<ul>\n<li>In my notes, concepts and character names will be noted as CamelCase<\/li>\n<\/ul>\n\n\n<p>WikiWords.  Once created, these will show up highlighted in any EPUB file,\nEWW page, etc….<\/p>\n\n<ul>\n<li>HyWiki links these for free in my personal notes, but in Doyle&#x27;s text<\/li>\n<\/ul>\n\n\n<p>they are not written in CamelCase, so a simple alias extension to\nHyperbole&#x27;s HyWiki makes it as so that &quot;Sherlock Holmes&quot; will show up as a\nmatch for the &quot;SherlockHolmes&quot; WikiWord in any buffer, which will serve as\nan extensibility demo that resolves a common pain point with HyWiki.<\/p>\n\n<ul>\n<li>Other elements of the canon are WikiWords already in-place.  Sherlockians<\/li>\n<\/ul>\n\n\n<p>have cited the stories by four-letter code since 1947, so I will define a\nbutton with <code>defil<\/code> that makes every &quot;(SCAN)&quot;, for a example, a live\ncitation.<\/p>\n\n<ul>\n<li>The Gutenberg text must stay untouched, so annotations I create will live<\/li>\n<\/ul>\n\n\n<p>in an explicit-button file beside it.<\/p>\n\n<ul>\n<li>Holmes&#x27;s docketed index of &quot;men and things&quot; will be an additional demo<\/li>\n<\/ul>\n\n\n<p>for HyRolo.<\/p>\n\n<p>Act I shows four frictions with Org alone, and Act II removes them one\nHyperbole mechanism at a time. I close with what Org does better, which\nalternatives to Hyperbole address each friction (org-roam, org-remark,\ndenote, org-transclusion), and why Hyperbole&#x27;s uniform mechanism over all\ntext in every buffer is still a differentiator. The idea is that I&#x27;m\npromoting Org plus Hyperbole, not Org versus Hyperbole.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Charlie Holland writes\nabout Emacs and knowledge management at <a href=\"https://chiply.dev\" target=\"_blank\" rel=\"noopener\">chiply.dev<\/a>, where this talk caps a\nfour-part series on GNU Hyperbole. Charlie builds the same notes on the\nSherlock Holmes canon twice, in Org and then in Org plus Hyperbole, to show\nthe value that a mature hypertext system can bring to your note taking\nworkflow.<\/p>", "status": "Waiting for video from speaker", "id": "t8", "s": 770, "e": 792, "dur": 22, "overlaps": [{"title": "æmacs: having a hoot with a guile emacs", "speaker": "Akira Kyle (he/him)", "track": "Development", "start": "13:00", "end": "13:12", "mins": 12, "startIso": "2026-12-12T20:00:00Z", "endIso": "2026-12-12T20:12:00Z"}], "startIso": "2026-12-12T19:50:00Z", "endIso": "2026-12-12T20:12:00Z"}], "dev": [{"track": "Development", "title": "æmacs: having a hoot with a guile emacs", "speaker": "Akira Kyle (he/him)", "url": "https://emacsconf.org/2026/talks/guile", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-guile.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-guile", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-guile--macs-having-a-hoot-with-a-guile-emacs--akira-kyle--main.webm", "day": "2026-12-12", "start": "13:00", "end": "13:20", "descHtml": "<p>I spend most of my computing time split between two programs: Emacs and a\nweb browser, and only one of them sparks joy. That&#x27;s what drove my\npandemic project, emacs-webkit, which put a browser inside pgtk Emacs. I\ncame away thinking the more emacs-y design would be the other way around:\nan emacs that lives within the web platform. I&#x27;ve since tried starting on\nit more times than I&#x27;d like to admit, from attempting to rebase the\noriginal guile-emacs, to deleting as much C as I could get away with, to\ncompiling Emacs with emscripten. Each attempt left me better\nunderstanding how GNU Emacs became <em>the<\/em> emacs, but the human-hours\nneeded to disentangle, let alone port, the <a href=\"https://emacshorrors.com/\" target=\"_blank\" rel=\"noopener\">horrors<\/a> from the depths of <code>src/<\/code> haunted\nmy dreams.<\/p>\n\n<p>Meanwhile, pieces of this puzzle of bringing emacs 2 da web\nstarted falling into place. In 2023 the Spritely Institute announced\nHoot: compiling Guile Scheme to WebAssembly with Wasm GC. Then at\nEmacsConf 2024, Robin Templeton announced the revival of the OG Guile\nEmacs, building on work by Larry Valkama (lyrra), who successfully\nrebased the decade-old branch onto GNU Emacs 31. Finally, LLM agents\nstarted seemingly autonomously coding compilers from scratch. With\nhuman-hours apparently no longer a barrier, why not try? After all, if\nthe web is evolving toward a polyglot wasm environment, it ought to have\nan emacs! I&#x27;d either find out the limits of agentic coding, or end up\nwith my &quot;perfect emacs&quot; (a win-win, or so I thought).<\/p>\n\n<p>æmacs is the\nresult: my apologetically vibe-coded step towards that idea. The æmacs\nfrontend is implemented in Guile, compiled to wasm with Hoot, and renders\nthe UI in a webview. The backend is my fork of lyrra&#x27;s exploratory\n&quot;guilemacs&quot; branch, which, after a year of slogging through slop, is now\na pure Guile Scheme implementation of Emacs Lisp: no C <code>src/<\/code> horrors\nremain! All state lives in this backend, which talks to a frontend over a\nsexp websocket protocol, letting the UI render on a different machine.\nPerhaps someday, Hoot may compile guilemacs itself for the browser.<\/p>\n\n<p>æmacs/guilemacs breaks with full GNU Emacs compatibility (e.g. unicode\nonly), but loads most of Emacs&#x27; lisp/ unmodified, plus packages like\norg-mode and magit. Focusing on bootstrapping myself into æmacs as my\nmain editor has kept the scope somewhat sane. But bootstrapping an editor\nwith LLMs inevitably led to bootstrapping a coding harness into it too.\ngptel-agent allowed me to retreat from Claude Code&#x27;s we-know-best,\none-size-fits-all TUI back into the zen of an emacs&#x27; diy kitchen sink,\nand vibe code æmacs inside æmacs.<\/p>\n\n<p>That&#x27;s how I got what I&#x27;ve wanted since\nI started using Emacs: smooth, continuous, inertial scrolling, not just\nthrough org-mode buffers full of images, but through PDFs with aemacs-pdf\nand web pages with aemacs-webkit. Doing this takes hacks in GNU Emacs,\nbut no disrespect, emacs is built for hacking. Unfortunately, while LLMs\nnever tire of hacking, I do. The limits I found were my own, but at least\næmacs is now my imperfect emacs.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>I&#x27;m a PhD\n    student who has been trying to live inside emacs for over a decade. I&#x27;ve\n    desperately wanted org literate notebooks with inline interactive\n    plotting, so I wrote emacs-webkit as a pandemic project. I came away from\n    thinking it would be far more Emacs-y to have Emacs run inside a browser\n    instead. Unfortunately the estimated human-hours of work were far too\n    much, even for a grad student. So the idea percolated until it seemed\n    like maybe it might be possible to prototype with LLM assistance. This is\n    the story of my journey so far with emacs, web browsers, and now\n    for-better-and-worse, LLM agents.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:akira@akirakyle.com?subject=Comment%20for%20EmacsConf%202023%20guile%3A%20%C3%A6macs%3A%20having%20a%20hoot%20with%20a%20guile%20emacs\" target=\"_blank\" rel=\"noopener\">akira@akirakyle.com<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t33", "s": 780, "e": 800, "dur": 20, "overlaps": [{"title": "Hyperbole, My Dear Watson", "speaker": "Charlie Holland (he/him/his)", "track": "General", "start": "13:00", "end": "13:12", "mins": 12, "startIso": "2026-12-12T20:00:00Z", "endIso": "2026-12-12T20:12:00Z"}], "startIso": "2026-12-12T20:00:00Z", "endIso": "2026-12-12T20:20:00Z"}], "startIso": "2026-12-12T19:50:00Z", "endIso": "2026-12-12T20:20:00Z"}, {"type": "break", "major": false, "start": "13:20", "end": "13:25", "s": 800, "e": 805, "mins": 5, "startIso": "2026-12-12T20:20:00Z", "endIso": "2026-12-12T20:25:00Z"}, {"type": "slot", "competing": true, "start": "13:25", "end": "13:51", "s": 805, "e": 831, "gen": [{"track": "General", "title": "Hyperbole Koutliner: The Best Autonumbered, Hyperlinking Outliner for Emacs", "speaker": "Bob Weiner", "url": "https://emacsconf.org/2026/talks/koutliner", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-koutliner.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-koutliner", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-koutliner--hyperbole-koutliner-the-best-autonumbered-hyperlinking-outliner-for-emacs--bob-weiner--main.webm", "day": "2026-12-12", "start": "13:25", "end": "13:42", "descHtml": "<p>The Koutliner (pronounced Kay-outliner) is a powerful, easy-to-use\nmulti-level autonumbered outliner for producing structured documents\nin Emacs.<\/p>\n\n<p>Learn how to use the Koutliner for critical outlines that must have\nunique, legal-style autonumbering for each section, simple\ncross-references, automatic permanent hyperlink anchors and outline\nview control via single alpha characters.<\/p>\n\n<p>Learn when to use the Koutliner and when to use Org mode for outlining.<\/p>\n\n<p>The Koutliner is just one part of the extensive Hyperbole package\ndesigned to handle many of your everyday information management and\nhyperlinking needs.  See: <a href=\"https://gnu.org/s/hyperbole/man/hyperbole.html\" target=\"_blank\" rel=\"noopener\">https://gnu.org/s/hyperbole/man/hyperbole.html<\/a>.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Bob Weiner is a software developer who designs powerful, flexible\neasy-to-use systems that work out of the box with few dependencies.<\/p>\n\n<p>He developed the the Koutliner as part of the Hyperbole package prior to\nthe advent of Org mode, when he needed an Emacs-based outliner with\nlegal-styled numbering.  Let&#x27;s see how it differs from Org mode and\nhow it can help you in rapidly structuring thoughts or notes.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:rsw@gnu.org?subject=Comment%20for%20EmacsConf%202023%20koutliner%3A%20Hyperbole%20Koutliner%3A%20The%20Best%20Autonumbered%2C%20Hyperlinking%20Outliner%20for%20Emacs\" target=\"_blank\" rel=\"noopener\">rsw@gnu.org<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t9", "s": 805, "e": 822, "dur": 17, "overlaps": [{"title": "Plain text presentations in GNU Emacs with ffs", "speaker": "Amin Bandali (he/him)", "track": "Development", "start": "13:35", "end": "13:42", "mins": 7, "startIso": "2026-12-12T20:35:00Z", "endIso": "2026-12-12T20:42:00Z"}], "startIso": "2026-12-12T20:25:00Z", "endIso": "2026-12-12T20:42:00Z"}], "dev": [{"track": "Development", "title": "Plain text presentations in GNU Emacs with ffs", "speaker": "Amin Bandali (he/him)", "url": "https://emacsconf.org/2026/talks/ffs", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-ffs.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-ffs", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-ffs--plain-text-presentations-in-gnu-emacs-with-ffs--amin-bandali--main.webm", "day": "2026-12-12", "start": "13:35", "end": "13:51", "descHtml": "<p>This talk introduces ffs, a package that provides a simple\npresentation mode which can be applied to any buffer for reading,\nwriting, editing, and presenting slides.  Slides are separated\nusing the <code>page-delimiter<\/code>, by default the <code>^L<\/code> character, known\nas the form feed.<\/p>\n\n<ul>\n<li>GNU ELPA: <a href=\"https://elpa.gnu.org/packages/ffs.html\" target=\"_blank\" rel=\"noopener\">https://elpa.gnu.org/packages/ffs.html<\/a><\/li>\n<li>Manual: <a href=\"https://www.shemshak.org/~amin/ffs/ffs.html\" target=\"_blank\" rel=\"noopener\">https://www.shemshak.org/~amin/ffs/ffs.html<\/a><\/li>\n<li>NEWS: <a href=\"https://www.shemshak.org/~amin/ffs/NEWS\" target=\"_blank\" rel=\"noopener\">https://www.shemshak.org/~amin/ffs/NEWS<\/a><\/li>\n<li>Git repository: <a href=\"https://www.shemshak.org/~amin/ffs\" target=\"_blank\" rel=\"noopener\">https://www.shemshak.org/~amin/ffs<\/a><\/li>\n<\/ul>\n\n\n<p>About the speaker:<\/p>\n\n<p>Amin Bandali is a computing scientist and activist for user freedom,\nand a participant in various free software projects and communities.<\/p>\n\n<p>In this talk, Bandali will demonstrate configuring and using ffs for\nminimalist presentations in GNU Emacs.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:bandali@gnu.org?subject=Comment%20for%20EmacsConf%202023%20ffs%3A%20Plain%20text%20presentations%20in%20GNU%20Emacs%20with%20ffs\" target=\"_blank\" rel=\"noopener\">bandali@gnu.org<\/a><\/p>", "status": "Processing uploaded video", "id": "t34", "s": 815, "e": 831, "dur": 16, "overlaps": [{"title": "Hyperbole Koutliner: The Best Autonumbered, Hyperlinking Outliner for Emacs", "speaker": "Bob Weiner", "track": "General", "start": "13:35", "end": "13:42", "mins": 7, "startIso": "2026-12-12T20:35:00Z", "endIso": "2026-12-12T20:42:00Z"}], "startIso": "2026-12-12T20:35:00Z", "endIso": "2026-12-12T20:51:00Z"}], "startIso": "2026-12-12T20:25:00Z", "endIso": "2026-12-12T20:51:00Z"}, {"type": "break", "major": false, "start": "13:51", "end": "13:55", "s": 831, "e": 835, "mins": 4, "startIso": "2026-12-12T20:51:00Z", "endIso": "2026-12-12T20:55:00Z"}, {"type": "slot", "competing": true, "start": "13:55", "end": "14:26", "s": 835, "e": 866, "gen": [{"track": "General", "title": "Close the writing accountability gap with Emacs", "speaker": "Blaine Mooers (he, him)", "url": "https://emacsconf.org/2026/talks/writing", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-writing.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-writing", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-writing--close-the-writing-accountability-gap-with-emacs--blaine-mooers--main.webm", "day": "2026-12-12", "start": "13:55", "end": "14:15", "descHtml": "<p>This 20-minute talk introduces writing-schedule.el and writing-habit.el available on GitHub at MooersLab.\nThese tools address the challenge of managing multiple writing projects in parallel and measuring adherence to the writing schedule.\nThese measurements provide valuable feedback that you can use to close the gap between your planned and actual writing activity.\nYou can use this to make your writing habit antifragile, growing stronger in response to disruptions.<\/p>\n\n<p>These tools address also address the seemingly unsolvable problem of managing multiple parallel writing projects in academia.\nThis issue is also widespread in other walks of life.\nEmacs can address this issue.<\/p>\n\n<p>Writing projects can span multiple days, weeks, months, and even years before they are finished.\nLong-running projects need to move forward steadily, while shorter writing projects have many deadlines.\nYou can focus on only one project at a time, but you can make progress on two to four projects in a day by adhering to a schedule.\nScheduling recurring events with time blocks is a popular approach to handling parallel projects.\nHowever, setting time blocks on paper or in an electronic application (e.g., iCal, gCal, or Outlook Express) quickly becomes tedious.\nWe harness Emacs to cut the time spent scheduling the upcoming week in half.<\/p>\n\n<p>The package writing-schedule.el uses an org-mode table to plan the week&#x27;s writing.\nSingle letters are mapped to specific projects and added to cells of the table to assign time blocks to specific writing projects.\nYou can quickly reassign the letters to a different project if you will use similar time slots in the upcoming week.<\/p>\n\n<p>You can use a table from the prior year as a template because the pattern of discretionary time available for writing is likely similar from year to year.\nYou can create template files to reflect seasonal fluctuations in discretionary time available for writing.\nWriting schedule tables can accommodate 1-7 day work weeks.\nThe information in the org-table can be exported as a list of scheduled TODOs for org-agenda, to a PDF file in the time-blocking format advocated by Calvin Newport, and to an .ics file for importing into iCal, gCal, or Outlook calendar.\nYou can shift the time blocks as the day progresses to reflect what really happened.<\/p>\n\n<p>The time blocks are assigned to different writing activities: generative writing, editing, and support activities.\nYou can schedule these activities to match your daily pattern of alertness and energy.\nMorning larks can assign generative writing to the early hours of the day; night owls can assign generative writing to the late hours.\nBoth groups do editing best at peak alertness, usually between 9:30 and 11:30 A.M.\nThey can assign support writing activities to the afternoons.<\/p>\n\n<p>This is the ideal pattern, but real-life obligations disrupt it.\nThe record for the past week is compared with the planned events to measure adherence to the writing schedule using the dashboard produced by the package writing-habit.el.\nThe package provides several bar plots comparing time scheduled and time spent by project and by writing activity.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Blaine Mooers is an associate professor of biochemistry and physiology at the University of Oklahoma Health Campus, where he specializes in macromolecular crystallography.\nHis research focuses on RNA structures and protein-drug complexes important in cancer.\nAn avid Emacs, LaTeX, Clojure, and Python user for many years, he builds tools that optimize scientific workflows, including writing workflows.\nIn this talk, he shares writing-schedule.el, which brings time blocking to org-agenda, and the template system he uses to schedule a week in minutes.\nHis aim is an antifragile writing habit that grows stronger through the disruptions of academic life.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:blaine-mooers@ou.edu?subject=Comment%20for%20EmacsConf%202023%20writing%3A%20Close%20the%20writing%20accountability%20gap%20with%20Emacs\" target=\"_blank\" rel=\"noopener\">blaine-mooers@ou.edu<\/a><\/p>", "status": "Quality check", "id": "t10", "s": 835, "e": 855, "dur": 20, "overlaps": [{"title": "Learning an ancient language with an ancient text editor", "speaker": "Mike Hamrick (he/him)", "track": "Development", "start": "14:05", "end": "14:15", "mins": 10, "startIso": "2026-12-12T21:05:00Z", "endIso": "2026-12-12T21:15:00Z"}], "startIso": "2026-12-12T20:55:00Z", "endIso": "2026-12-12T21:15:00Z"}], "dev": [{"track": "Development", "title": "Learning an ancient language with an ancient text editor", "speaker": "Mike Hamrick (he/him)", "url": "https://emacsconf.org/2026/talks/ancient", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-ancient.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-ancient", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-ancient--learning-an-ancient-language-with-an-ancient-text-editor--mike-hamrick--main.webm", "day": "2026-12-12", "start": "14:05", "end": "14:26", "descHtml": "<p>There is a vast treasure trove of free Latin language pedagogical content\navailable on the Internet, but shockingly little of it is in plaintext –\nthe greppable, diffable, interoperable, and eternal format that is the\nfundamental substrate of GNU Emacs.<\/p>\n\n<p>In this talk I&#x27;ll demonstrate how I use both local and cloud-hosted ML\nmodels to transform recorded Latin audio into glorious structured plaintext\nthat not only encodes the text itself, but also its morphological and\nsemantic context. Thus transformed, we can now render the text with\nattached metadata that enables powerful word-at-point features like\nlinguistic details in the echo area, accurate dictionary lookups, and audio\nplayback with precise word alignment.<\/p>\n\n<ul>\n<li>Slides: <a href=\"https://muppetlabs.com/~mikeh/latin_emacs.html\" target=\"_blank\" rel=\"noopener\">https://muppetlabs.com/~mikeh/latin_emacs.html<\/a><\/li>\n<li>Live website: <a href=\"https://fabulae.orbilii.com\" target=\"_blank\" rel=\"noopener\">https://fabulae.orbilii.com<\/a><\/li>\n<\/ul>\n\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:mikeh@muppetlabs.com?subject=Comment%20for%20EmacsConf%202023%20ancient%3A%20Learning%20an%20ancient%20language%20with%20an%20ancient%20text%20editor\" target=\"_blank\" rel=\"noopener\">mikeh@muppetlabs.com<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t35", "s": 845, "e": 866, "dur": 21, "overlaps": [{"title": "Close the writing accountability gap with Emacs", "speaker": "Blaine Mooers (he, him)", "track": "General", "start": "14:05", "end": "14:15", "mins": 10, "startIso": "2026-12-12T21:05:00Z", "endIso": "2026-12-12T21:15:00Z"}], "startIso": "2026-12-12T21:05:00Z", "endIso": "2026-12-12T21:26:00Z"}], "startIso": "2026-12-12T20:55:00Z", "endIso": "2026-12-12T21:26:00Z"}, {"type": "break", "major": false, "start": "14:26", "end": "14:30", "s": 866, "e": 870, "mins": 4, "startIso": "2026-12-12T21:26:00Z", "endIso": "2026-12-12T21:30:00Z"}, {"type": "slot", "competing": false, "start": "14:30", "end": "14:45", "s": 870, "e": 885, "gen": [{"track": "General", "title": "Org Babel everywhere", "speaker": "George Huebner (he/him)", "url": "https://emacsconf.org/2026/talks/babel", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-babel.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-babel", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-babel--org-babel-everywhere--george-huebner--main.webm", "day": "2026-12-12", "start": "14:30", "end": "14:45", "descHtml": "<p>Org Babel provides a wonderful literate programming experience that works across dozens of languages, but it requires an Elisp library to teach Org how to &quot;speak&quot; different languages.\nThanks to Org&#x27;s Library of Babel, the same functionality can be achieved for an arbitrary &quot;runnable&quot; in less than 20 lines of shell script and Elisp!<\/p>\n\n<p>I&#x27;m a physics undergraduate at UIUC and I primarily work with Nix(OS), Zig, and Haskell, all from within Emacs.\nI&#x27;ve used Emacs and Org mode to solve CTF challenges, write up my quantum mechanics homework, maintain a blog, and even write a production-worthy runbook or two.\nEmacs is also my go-to tool for email, IRC, RSS, music, task management, and even sometimes editing text.<\/p>", "status": "Ready to stream", "id": "t11", "s": 870, "e": 885, "dur": 15, "overlaps": [], "startIso": "2026-12-12T21:30:00Z", "endIso": "2026-12-12T21:45:00Z"}], "dev": [], "startIso": "2026-12-12T21:30:00Z", "endIso": "2026-12-12T21:45:00Z"}, {"type": "break", "major": false, "start": "14:45", "end": "15:00", "s": 885, "e": 900, "mins": 15, "startIso": "2026-12-12T21:45:00Z", "endIso": "2026-12-12T22:00:00Z"}, {"type": "slot", "competing": false, "start": "15:00", "end": "15:10", "s": 900, "e": 910, "gen": [{"track": "General", "title": "Saturday closing remarks / open session", "speaker": "Organizers", "url": "https://emacsconf.org/2026/talks/sat-close", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-sat-close.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-sat-close", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-sat-close--saturday-closing-remarks-open-session--main.webm", "day": "2026-12-12", "start": "15:00", "end": "15:10", "descHtml": "<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20sat-close%3A%20Saturday%20closing%20remarks%20%2F%20open%20session\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Ready to stream", "id": "t12", "s": 900, "e": 910, "dur": 10, "overlaps": [], "startIso": "2026-12-12T22:00:00Z", "endIso": "2026-12-12T22:10:00Z"}], "dev": [], "startIso": "2026-12-12T22:00:00Z", "endIso": "2026-12-12T22:10:00Z"}]}, "2026-12-13": {"talkCount": 19, "genCount": 14, "devCount": 5, "overlapPairs": 9, "breakCount": 8, "majorBreak": "09:45–11:00 (75m)", "blocks": [{"type": "slot", "competing": false, "start": "07:00", "end": "07:10", "s": 420, "e": 430, "gen": [{"track": "General", "title": "Sunday opening remarks", "speaker": "Sacha Chua", "url": "https://emacsconf.org/2026/talks/sun-open", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://pad.emacsconf.org/2026-sun-open", "qaLabel": "Etherpad", "pad": "https://pad.emacsconf.org/2026-sun-open", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-sun-open--sunday-opening-remarks--sacha-chua--main.webm", "day": "2026-12-13", "start": "07:00", "end": "07:10", "descHtml": "<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20sun-open%3A%20Sunday%20opening%20remarks\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t13", "s": 420, "e": 430, "dur": 10, "overlaps": [], "startIso": "2026-12-13T14:00:00Z", "endIso": "2026-12-13T14:10:00Z"}], "dev": [], "startIso": "2026-12-13T14:00:00Z", "endIso": "2026-12-13T14:10:00Z"}, {"type": "slot", "competing": true, "start": "07:10", "end": "07:25", "s": 430, "e": 445, "gen": [{"track": "General", "title": "BONE and gnaw.el: tracking what matters", "speaker": "Bastien Guerry (he)", "url": "https://emacsconf.org/2026/talks/bone", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-bone.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-bone", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-bone--bone-and-gnawel-tracking-what-matters--bastien-guerry--main.webm", "day": "2026-12-13", "start": "07:10", "end": "07:20", "descHtml": "<p>Most free software projects use three communication channels: one for\ngeneral feedback, one for bug reports, and one for contributions.\nProjects that use patches instead of pull/merge requests (e.g. Emacs)\ncan reduce this to two channels: a discussion list and a bug tracker.\nSome opinionated projects (e.g. Org mode) use only one channel: a\nmailing list for general discussions, bug reports and patches. This\nmakes it easy for everyone to track everything. However, this requires\na tool to help filter all the input. The Org mode tracker uses BONE\nfor this filtering, and Org mode contributors can use gnaw.el as a\nBONE client.<\/p>\n\n<p>BONE (Backlog Of Notable Emails) is a bug tracker written in Clojure\nthat watches a project&#x27;s mailing list. An email whose subject starts\nwith [BUG], [PATCH] or [FR] becomes a report. Replies update it with a\nsmall, fixed vocabulary: &quot;Confirmed.&quot;, &quot;Acked.&quot;, &quot;Owned.&quot;, &quot;Closed.&quot;,\nplus the usual review trailers like Reviewed-by:. Nobody creates an\naccount, nobody fills a form, nobody leaves their mail client. The\nmailbox stays the single source of truth: the tracker database can be\nrebuilt from the archive at any time. BONE then exports the reports as\nstatic HTML, RSS, Org and, most importantly, plain reports.json files\nthat anyone can fetch and reuse.<\/p>\n\n<p>gnaw.el is the Emacs client for BONE. M-x gnaw opens a report browser\nlisting the bugs, patches and feature requests of the sources you\nfollow, across projects. From that buffer you can search reports, read\nthe underlying emails in Gnus, notmuch or mu4e, view and apply patches\ndirectly into a local git repository, open attachments, and organize\nyour own work with local sticky and dismiss marks.<\/p>\n\n<p>The talk will:<\/p>\n\n<ul>\n<li>show BONE in action on a real mailing list, from the tagged email to\nthe exported reports;<\/li>\n<li>demo gnaw.el: browsing, searching, reading, applying a patch, all\nfrom Emacs;<\/li>\n<li>discuss the pros and cons of using this tool for Org mode.<\/li>\n<\/ul>\n\n\n<p>The audience is anyone who maintains or contributes to a project\nthrough a mailing list, anyone who is tired of forge accounts, and\nanyone curious about what a tracker looks like when it is derived from\nthe conversation instead of replacing it.<\/p>\n\n<p>Links:<\/p>\n\n<ul>\n<li><a href=\"https://tracker.orgmode.org\" target=\"_blank\" rel=\"noopener\">BONE - Reports - Org mode ML<\/a><\/li>\n<li>BONE: <a href=\"https://codeberg.org/bzg/bone\" target=\"_blank\" rel=\"noopener\">https://codeberg.org/bzg/bone<\/a><\/li>\n<li>gnaw.el: <a href=\"https://codeberg.org/bzg/gnaw.el\" target=\"_blank\" rel=\"noopener\">https://codeberg.org/bzg/gnaw.el<\/a><\/li>\n<li>The essay behind the idea:\n<a href=\"https://bzg.fr/en/notes/the-issue-with-issue-trackers/\" target=\"_blank\" rel=\"noopener\">https://bzg.fr/en/notes/the-issue-with-issue-trackers/<\/a><\/li>\n<\/ul>\n\n\n<p>About the speaker:<\/p>\n\n<p>Bastien Guerry has been maintaining Org mode from 2011 until 2025.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:bzg@bzg.fr?subject=Comment%20for%20EmacsConf%202023%20bone%3A%20BONE%20and%20gnaw.el%3A%20tracking%20what%20matters\" target=\"_blank\" rel=\"noopener\">bzg@bzg.fr<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t14", "s": 430, "e": 440, "dur": 10, "overlaps": [{"title": "Local file history possibilities in Emacs", "speaker": "Wouter Groeneveld", "track": "Development", "start": "07:10", "end": "07:20", "mins": 10, "startIso": "2026-12-13T14:10:00Z", "endIso": "2026-12-13T14:20:00Z"}], "startIso": "2026-12-13T14:10:00Z", "endIso": "2026-12-13T14:20:00Z"}], "dev": [{"track": "Development", "title": "Local file history possibilities in Emacs", "speaker": "Wouter Groeneveld", "url": "https://emacsconf.org/2026/talks/local", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-local.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-local", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-local--local-file-history-possibilities-in-emacs--wouter-groeneveld--main.webm", "day": "2026-12-13", "start": "07:10", "end": "07:25", "descHtml": "<p>Emacs offers a myriad of ways to keep track of previous versions\nof your document: through tilde-like backup files, auto-save\nfiles, and of course the extensive built-in undo history\nsystem. Navigating that can be a chore unless you install\nsomething like vundo to visualize the undo tree. But with a huge\nundo-limit, even vundo can become unwieldy. What if we can conjure\nup a way to diff between the current document and the state it was\nin ten or twenty minutes ago, not unlike IntelliJ&#x27;s local history\nsystem? Using a combination of Consult (preview) and diff-buff,\nthat can be easily done! In this lightning talk, we&#x27;ll explore how\nto quickly browse through diff history and roll back using\nbuilt-in Emacs tooling.<\/p>", "status": "Ready to stream", "id": "t36", "s": 430, "e": 445, "dur": 15, "overlaps": [{"title": "BONE and gnaw.el: tracking what matters", "speaker": "Bastien Guerry (he)", "track": "General", "start": "07:10", "end": "07:20", "mins": 10, "startIso": "2026-12-13T14:10:00Z", "endIso": "2026-12-13T14:20:00Z"}], "startIso": "2026-12-13T14:10:00Z", "endIso": "2026-12-13T14:25:00Z"}], "startIso": "2026-12-13T14:10:00Z", "endIso": "2026-12-13T14:25:00Z"}, {"type": "break", "major": false, "start": "07:25", "end": "07:35", "s": 445, "e": 455, "mins": 10, "startIso": "2026-12-13T14:25:00Z", "endIso": "2026-12-13T14:35:00Z"}, {"type": "slot", "competing": true, "start": "07:35", "end": "08:00", "s": 455, "e": 480, "gen": [{"track": "General", "title": "A (sort of) REPL for learning SVG", "speaker": "Eduardo Ochs (edrx)", "url": "https://emacsconf.org/2026/talks/svg", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "qaLabel": "#emacsconf-gen, speaker nick: edrx", "pad": "https://pad.emacsconf.org/2026-svg", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-svg--a-sort-of-repl-for-learning-svg--main.webm", "day": "2026-12-13", "start": "07:35", "end": "07:55", "descHtml": "<p><a href=\"https://anggtwu.net/2026-eepitch-svg.html\" target=\"_blank\" rel=\"noopener\">https://anggtwu.net/2026-eepitch-svg.html<\/a><\/p>\n\n<p>The main selling points of eev are that it can be used by people with\nvery little (human) memory - you can sort of forget everything except\nits three main keys, <code>M-e&#x27;,<\/code>M-k&#x27;, and `M-j&#x27;, and remember everything\nfrom that - and that its examples are very easy to run. Behind that\nthere are several design decisions that optimize it for certain kinds\nof people: for example, if your memory is mostly procedural then you\nwill probably hate eev, but if your memory works mostly by forgetting\nand reconstructing, then you will probably like it; or, in other\nwords: if you handle well black boxes that &quot;just work&quot; then eev will\nfeel completely wrong to you, but if you learn programs by looking at\ntheir innards then eev may feel natural to you. Some of these ideas\ncome from Forth: see\n<a href=\"http://anggtwu.net/2026-eepitch-svg.html#objective\" target=\"_blank\" rel=\"noopener\">http://anggtwu.net/2026-eepitch-svg.html#objective<\/a>.<\/p>\n\n<p>At some point I thought: let me try to find a way of programming in\nEmacs Lisp that works well on my new, shortened, attention span. I\nfound it, and it became the &quot;REPL for learning SVG&quot;.<\/p>\n\n<p>This presentation will have a short technical part, on the &quot;REPL for\nlearning SVG&quot; itself, and on the rest of the presentation I will\ndiscuss a) some design decisions, incluing many that would look wrong\noutside of REPLs, and b) some &quot;ways of collaborating&quot; that are based\non sharing snippets, and that are becoming much rarer now that most\npeople use LLMs - and their programs are impressive on the outside,\nbut their innards are ugly.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20svg%3A%20A%20%28sort%20of%29%20REPL%20for%20learning%20SVG\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t15", "s": 455, "e": 475, "dur": 20, "overlaps": [{"title": "hutch: code reviews for the mildly disenfranchised", "speaker": "Akshay Gupta (he/him)", "track": "Development", "start": "07:45", "end": "07:55", "mins": 10, "startIso": "2026-12-13T14:45:00Z", "endIso": "2026-12-13T14:55:00Z"}], "startIso": "2026-12-13T14:35:00Z", "endIso": "2026-12-13T14:55:00Z"}], "dev": [{"track": "Development", "title": "hutch: code reviews for the mildly disenfranchised", "speaker": "Akshay Gupta (he/him)", "url": "https://emacsconf.org/2026/talks/hutch", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://pad.emacsconf.org/2026-hutch", "qaLabel": "Etherpad", "pad": "https://pad.emacsconf.org/2026-hutch", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-hutch--hutch-code-reviews-for-the-mildly-disenfranchised--akshay-gupta--main.webm", "day": "2026-12-13", "start": "07:45", "end": "08:00", "descHtml": "<p>(Alternatively, skip this description and read the short essay on hutch: <a href=\"https://kitallis.in/p/hutch-a-local-code-review-interface-for-magit\" target=\"_blank\" rel=\"noopener\">https://kitallis.in/p/hutch-a-local-code-review-interface-for-magit<\/a>)<\/p>\n\n<p>We&#x27;re here today, roughly 500 days <a href=\"https://en.wikipedia.org/wiki/List_of_large_language_models#2025\" target=\"_blank\" rel=\"noopener\">https://en.wikipedia.org/wiki/List_of_large_language_models#2025<\/a> in, and coding agents are genuinely more productive than, previously, instructed <a href=\"https://www.youtube.com/watch?v=U_cSLPv34xk\" target=\"_blank\" rel=\"noopener\">https://www.youtube.com/watch?v=U_cSLPv34xk<\/a>. They are now driving much of our daily work, helping us organize, process information and be more useful overall, and, with this brainwave of an opening, I present yet another attempt at wedging large languages, agents, coding harnesses etcetera inside our beloved buffers, or something.<\/p>\n\n<p>But hopefully, an unseemly angle to consider, first.<\/p>\n\n<p>I continue to hand-write and often, hand-commit code. I prefer the learning aspect of AI more than the task completing automaton aspects. The latter has driven all sorts of explosion of tooling around not just writing, but reviewing code too. Like review agents jumping in, before your colleagues do, and dumping logorrhea across twenty pull requests before you have had a chance to wake up and look at your phone. This works, sometimes, for some people. But if you&#x27;re like me, you still have people looking at code before it is deployed to users, and for that, it&#x27;s overall better if you respect those people and their time.<\/p>\n\n<p>This is where hutch slides in.<\/p>\n\n<p>hutch <a href=\"https://github.com/adjaecent/magit-hutch\" target=\"_blank\" rel=\"noopener\">https://github.com/adjaecent/magit-hutch<\/a> is a Magit-induced, buffer-local interface over LLM review output. Instead of the review living on code-forges as comments for everyone to see, it appears patch-shaped (usually) within Magit&#x27;s transient blocks and can be triaged and applied directly within emacs, <strong>before<\/strong> you commit and push.<\/p>\n\n<p>Here&#x27;s an example workflow:<\/p>\n\n<p>Imagine you&#x27;ve just finished implementing a function. Before committing, you ask hutch to review the diff through the Magit buffer. You get a new actionable buffer back:<\/p>\n\n<code>src/infirmary.rb\n@@ ...\n- def eligible?(user) = user.age &gt;= 18 &amp;&amp; user.age &lt; 18\n+ def eligible?(user) = user.age &gt;= 18 &amp;&amp; user.age &lt; 65\n\n[hutch] This condition can literally never be true\n[hutch] Did you mean `user.age &lt; 65`?\n[hutch] apply suggestion? [y]es [n]o [e]dit\n<\/code>\n\n<p>You can now accept, reject, or investigate each suggestion without leaving the Magit workflow. If the suggestions are useful, hutch can turn them into patches and apply; if it&#x27;s nonsense, you dismiss it right there. None of it leaves your safe space.<\/p>\n\n<p>The talk walks through how it works and when it doesn&#x27;t:<\/p>\n\n<ul>\n<li>tour of the workflow: how to use hutch, when to use hutch, how to approve and reject things<\/li>\n<li>patches over comments: hutch biasing outputs towards actionable items, rather than just prose<\/li>\n<li>tools: guardrails, every agent loop earning its keep, gptel&#x27;s state-machine<\/li>\n<li>evals: how does it stack up against other external tooling on recognized benchmarks<\/li>\n<li>dead-on-arrival: where it fails and why this is only useful if you work in a specific niche way<\/li>\n<\/ul>\n\n\n<p>This is a Magit and review-workflow talk that happens to involve an LLM, it doesn&#x27;t purport any arguments about whether you should or shouldn&#x27;t use AI with emacs.<\/p>\n\n<p><strong>Note:<\/strong> The hutch package is available on MELPA <a href=\"https://melpa.org/#/hutch\" target=\"_blank\" rel=\"noopener\">https://melpa.org/#/hutch<\/a>.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Modern day aesthetically-relevant hacker. Long-time Clojure and Ruby programmer, reluctant polyglot by way of building high-throughput backends. Recently wound-down my startup Tramline, a mobile release orchestration tool, now kept alive as open source. Emacs and Magit are my daily drivers.<\/p>", "status": "Ready to stream", "id": "t37", "s": 465, "e": 480, "dur": 15, "overlaps": [{"title": "A (sort of) REPL for learning SVG", "speaker": "Eduardo Ochs (edrx)", "track": "General", "start": "07:45", "end": "07:55", "mins": 10, "startIso": "2026-12-13T14:45:00Z", "endIso": "2026-12-13T14:55:00Z"}], "startIso": "2026-12-13T14:45:00Z", "endIso": "2026-12-13T15:00:00Z"}], "startIso": "2026-12-13T14:35:00Z", "endIso": "2026-12-13T15:00:00Z"}, {"type": "break", "major": false, "start": "08:00", "end": "08:05", "s": 480, "e": 485, "mins": 5, "startIso": "2026-12-13T15:00:00Z", "endIso": "2026-12-13T15:05:00Z"}, {"type": "slot", "competing": true, "start": "08:05", "end": "09:11", "s": 485, "e": 551, "gen": [{"track": "General", "title": "Canvas: A new foundation for graphics in Emacs", "speaker": "Divyá", "url": "https://emacsconf.org/2026/talks/canvas", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-canvas.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-canvas", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-canvas--canvas-a-new-foundation-graphics-in-emacs--divy--main.webm", "day": "2026-12-13", "start": "08:05", "end": "08:35", "descHtml": "<p>This talk will introduce the canvas image type that was added to Emacs 32 earlier this year. I will briefly lay down the history of the initial attempts at achieving similar results, and eventually the collaboration with Daniel Mendler (aka minad). Consequently, I will further explain a bit about the internals of how this works without throttling Emacs!<\/p>\n\n<p>Furthermore, I will showcase a few demonstrations that use this feature and explain how they leverage it efficiently. I&#x27;ll also touch on how we want to have different building blocks for using this feature efficiently to have composable graphical UI in Emacs.<\/p>\n\n<p>In conclusion, I will list a few projects that have already started using canvas and what lies in the near future for us.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>I’m Divyá from India. I’ve been hacking on free software as a hobby and, for the past three to four years, living inside Emacs. I am the author and maintainer of EMuReader, and earlier this year with Daniel Mendler worked on adding canvas image type into Emacs upstream. I am ardently against using LLMs for programming, and stand for hacking collaboratively with humans.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20canvas%3A%20Canvas%3A%20A%20new%20foundation%20for%20graphics%20in%20Emacs\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t16", "s": 485, "e": 515, "dur": 30, "overlaps": [{"title": "Team-oriented AI-activity: Beyond the chatbot -- Towards convivial AI workflow frameworks", "speaker": "Mohsen BANAN (he/him)", "track": "Development", "start": "08:20", "end": "08:35", "mins": 15, "startIso": "2026-12-13T15:20:00Z", "endIso": "2026-12-13T15:35:00Z"}], "startIso": "2026-12-13T15:05:00Z", "endIso": "2026-12-13T15:35:00Z"}, {"track": "General", "title": "El-gpu and pix-el: GNU Emacs 2D and 3D game programming", "speaker": "Emanuel Berg (he/him)", "url": "https://emacsconf.org/2026/talks/el-gpu", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-el-gpu.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-el-gpu", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-el-gpu--elgpu-and-pixel-gnu-emacs-2d-and-3d-game-programming--emanuel-berg--main.webm", "day": "2026-12-13", "start": "08:50", "end": "09:11", "descHtml": "<p>In this project, prepared especially for EmacsConf 2026, the two\npackages - <code>el-gpu<\/code> and <code>pix-el<\/code> - for graphics on the GPU as well as\nthe CPU - have joined forces and been adapted to the CANVAS ARGB32\nformat, an exciting feature recently added to vanilla GNU Emacs.<\/p>\n\n<p>We show no less than three games in this video:<\/p>\n\n<ol>\n<li><p>a snake clone, which operates on a per-pixel basis;<\/p><\/li>\n<li><p>a Tetris clone which loads its tiles on the fly from an arbitrary texture, even as that only exists in the drawing program as a dynamic, still editable object; and<\/p><\/li>\n<li><p>a Descent-like space game, powered-up by SDL (input, system glue) and OpenGL (3D graphics), executing part CPU-side Emacs Lisp (Elisp), part CPU-side dynamic-module C, and part all-GPU GLSL vertex and fragment shaders.<\/p><\/li>\n<\/ol>\n\n\n<p>Like its predecessor, known simply as &quot;the studio&quot; [1] <code>pix-el<\/code> comes\nwith an interactive environment offering a touch-key graphic\nmanipulation/control interface, inside an Emacs buffer, not to produce\ngraphics necessarily, but to make it come alive. Features are<\/p>\n\n<ol>\n<li><p>OOP-style drawing moving around parameter-defined boxed data;<\/p><\/li>\n<li><p>but also explicit pixel-plotting;<\/p><\/li>\n<li><p>with independent layers;<\/p><\/li>\n<li><p>with procedural shaders for generative/glitch-style graphics, but also for effects, mood lighting, or the illusions of metal and other realistic materials;<\/p><\/li>\n<li><p>with alpha masks, expressed with familiar Elisp <code>lambda<\/code> and <code>defun<\/code>;<\/p><\/li>\n<li><p>with RGB bitwise and color channel wise blenders, to produce pleasant colors in general, or do specific things e.g. transparency;<\/p><\/li>\n<li><p>also with animated sprites and custom blitting to scale, flip, rotate, and transform any graphical object;<\/p><\/li>\n<li><p><code>pix-el<\/code>, being optimized in many ways big and small primarily to be able to iterate a 1920x1080 pixel monitor, in both Elisp and C, for this purpose relies on a C dynamic module, for example to implement <code>emacs_gpu_array<\/code>, which is very similar to the Elisp <code>cl-replace<\/code>, i.e. to do bounded array manipulation between indexes, however being in C and not by all means native compiled Elisp, <code>emacs_gpu_array<\/code> is often 150 times faster;<\/p><\/li>\n<li><p>meanwhile, with new idiomatic GNU Emacs Lisp constructs, e.g. the <code>with-pixels<\/code> macro, as-fast-as-it-gets Elisp-side iteration and pixel access;<\/p><\/li>\n<li><p><code>el-gpu<\/code> and <code>pix-el<\/code> have new, interesting ways of drawing text, and images, to the point drawing can happen exclusively on the GPU, drawing platonic polyhedra (from the theory of 3D drawing), to Minecraft adventure lands, or random web PNGs, to a usable, running instance of GNU Emacs itself.<\/p><\/li>\n<\/ol>\n\n\n<p>By Emanuel Berg <a href=\"mailto:incal@dataswamp.org\" target=\"_blank\" rel=\"noopener\">incal@dataswamp.org<\/a><\/p>\n\n<p><a href=\"https://dataswamp.org/~incal/emacsconf2026/glsl-old-tiles.png\" target=\"_blank\" rel=\"noopener\">https://dataswamp.org/~incal/emacsconf2026/glsl-old-tiles.png<\/a><\/p>\n\n<p><a href=\"https://dataswamp.org/~incal/emacsconf2026/ui-elements.png\" target=\"_blank\" rel=\"noopener\">https://dataswamp.org/~incal/emacsconf2026/ui-elements.png<\/a><\/p>\n\n<p><a href=\"https://dataswamp.org/~incal/el-gpu\" target=\"_blank\" rel=\"noopener\">https://dataswamp.org/~incal/el-gpu<\/a><\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20el-gpu%3A%20El-gpu%20and%20pix-el%3A%20GNU%20Emacs%202D%20and%203D%20game%20programming\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Processing uploaded video", "id": "t17", "s": 530, "e": 551, "dur": 21, "overlaps": [{"title": "Team-oriented AI-activity: Beyond the chatbot -- Towards convivial AI workflow frameworks", "speaker": "Mohsen BANAN (he/him)", "track": "Development", "start": "08:50", "end": "09:05", "mins": 15, "startIso": "2026-12-13T15:50:00Z", "endIso": "2026-12-13T16:05:00Z"}], "startIso": "2026-12-13T15:50:00Z", "endIso": "2026-12-13T16:11:00Z"}], "dev": [{"track": "Development", "title": "Team-oriented AI-activity: Beyond the chatbot -- Towards convivial AI workflow frameworks", "speaker": "Mohsen BANAN (he/him)", "url": "https://emacsconf.org/2026/talks/team", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-team.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-team", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-team--beyond-the-chatbot-teamoriented-ai-in-emacs--mohsen-banan--main.webm", "day": "2026-12-13", "start": "08:20", "end": "09:05", "descHtml": "<p>Subtitle: Durable, transferable AI context with the org-based bisos.aiActivity<\/p>\n\n<p>In these early days, none of us can claim to have figured out the right way\nto\ncollaborate with our AI-Assistants (Claude, etc.). The common workflows are\nrudimentary: a back-and-forth chat that produces some result, which you\nthen try\nto preserve in a CLAUDE.md; or &quot;make a Plan, then build it.&quot; Integration of\nAI\ninto our digital ecosystems and our usage environments remains primitive,\nindividualistic, and experimental.<\/p>\n\n<p>Emacs is omni-moded. Over the past 40+ years people have added a mode for\nanything and everything, so layering AI-Assistants on top of all of those\nmodes\nis the natural and instinctive model for Emacs. This omni-context,\neditor-centered, integrated usage environment now supports AI across all\nwork\ncontexts — software development (in any language), content creation and\npublishing (such as LaTeX), sophisticated email management (like Gnus), and\ntask\nand time management (using org-mode) — consistently, naturally, and\nintuitively. The richness of this convivial aspect of Emacs is unique;\nthose who\nthink only in terms of the likes of VS-Code don&#x27;t know what they are\nmissing.<\/p>\n\n<p>Integration of AI into Emacs has multiple dimensions. This talk organizes\nthem\ninto three:<\/p>\n\n<ol>\n<li><p>Emacs packages, modes, and interfaces for talking to existing LLM-AIs —\ngptel, aidermacs, claude-code.el, and many more.<\/p><\/li>\n<li><p>MCPs that expose Emacs&#x27; editing-oriented capabilities, and MCPs that\ngive AIs\nfull or partial access to the Lisp engine (and to Emacs applications) —\ne.g. claude-code-ide.el and monet.<\/p><\/li>\n<li><p>AI-Workflows for establishing transferable, team-oriented long contexts\nthat survive across sessions, machines, and even a change of AI-Assistant.<\/p><\/li>\n<\/ol>\n\n\n<p>First I survey (1) and (2) — the fast-moving landscape of Emacs AI packages — and make the case that we do not yet have a framework for layering and modularizing these efforts.\nA great deal of duplicated and disjoint work is in progress.\nAt this stage, that is not necessarily a bad thing.<\/p>\n\n<p>The emphasis of this presentation is on (3).\nHere the real problem is continuity across a discontinuity: Claude doesn&#x27;t remember yesterday, and a colleague can read your code but not how you collaborated with your AI to produce it.\nI introduce an org-mode-based set of tools centered on bisos.aiActivity — a move beyond the chatbot toward AI that is convivial (shaped by its user, not the reverse), collaborative (many sessions and many colleagues toward shared goals), and cumulative (each participant profits from the others&#x27; AI interactions).<\/p>\n\n<p>aiActivity has two parts:<\/p>\n\n<ol>\n<li><p>bisos.aiActivity — a PyPI package (the thin execution engine),\ninstalled with:<\/p>\n\n<code>pipx install bisos.aiActivity\n<\/code>\n\n<p>Sources:  <a href=\"https://github.com/bisos-pip/aiActivity\" target=\"_blank\" rel=\"noopener\">https://github.com/bisos-pip/aiActivity<\/a><\/p><\/li>\n<li><p>A set of templates — where the compounding value lives. The reference\ntemplates tree is public and meant to be forked and adapted:<\/p>\n\n<p><a href=\"https://github.com/bxexamples/aiActivityTemplates\" target=\"_blank\" rel=\"noopener\">https://github.com/bxexamples/aiActivityTemplates<\/a><\/p><\/li>\n<\/ol>\n\n\n<p>The templates encode:<\/p>\n\n<ul>\n<li>AI-Activity — the kind of work being done (e.g. bisos-pip, lcnt),\nsymlinked from a shared tree so refinements propagate to every project.<\/li>\n<li>AI-WorkPlan — this specific effort, broken into Stages and TODOs.<\/li>\n<li>AI-DevStatus — a working-state handoff to the next AI-session or colleague.<\/li>\n<li>A set of Skills and a set of Commands.<\/li>\n<\/ul>\n\n\n<p>The model rests on org-mode, deliberately, not Markdown: real TODO state\nmachines, scheduling, cross-referencing anchors, archiving, and dynamic\nblocks.\nProjects are decomposed with a hierarchical, tree-and-siblings model\n(initiate / initiateSub), so a base repo and its subprojects each carry\ntheir own\nplan while inheriting shared conventions. For Emacs package development, we\ncan\nbuild directly on this.<\/p>\n\n<p>bisos.aiActivity originates in — and its default templates encode the\nconventions of — the Libre-Halaal ByStar/BISOS (ByStar Internet Services\nOS)\ndigital ecosystem (<a href=\"https://github.com/bisos\" target=\"_blank\" rel=\"noopener\">https://github.com/bisos<\/a>, <a href=\"https://www.by-star.net\" target=\"_blank\" rel=\"noopener\">https://www.by-star.net<\/a>), whose\nEmacs-based usage environment is Blee (<a href=\"https://github.com/bx-blee\" target=\"_blank\" rel=\"noopener\">https://github.com/bx-blee<\/a>). None of\nthat is a prerequisite: the tool is org-mode based and the templates are\nopen.\nTake them, adapt them — and if you try it, let me know what breaks.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20team%3A%20Team-oriented%20AI-activity%3A%20Beyond%20the%20chatbot%20--%20Towards%20convivial%20AI%20workflow%20frameworks\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Quality check", "id": "t38", "s": 500, "e": 545, "dur": 45, "overlaps": [{"title": "Canvas: A new foundation for graphics in Emacs", "speaker": "Divyá", "track": "General", "start": "08:20", "end": "08:35", "mins": 15, "startIso": "2026-12-13T15:20:00Z", "endIso": "2026-12-13T15:35:00Z"}, {"title": "El-gpu and pix-el: GNU Emacs 2D and 3D game programming", "speaker": "Emanuel Berg (he/him)", "track": "General", "start": "08:50", "end": "09:05", "mins": 15, "startIso": "2026-12-13T15:50:00Z", "endIso": "2026-12-13T16:05:00Z"}], "startIso": "2026-12-13T15:20:00Z", "endIso": "2026-12-13T16:05:00Z"}], "startIso": "2026-12-13T15:05:00Z", "endIso": "2026-12-13T16:11:00Z"}, {"type": "break", "major": false, "start": "09:11", "end": "09:15", "s": 551, "e": 555, "mins": 4, "startIso": "2026-12-13T16:11:00Z", "endIso": "2026-12-13T16:15:00Z"}, {"type": "slot", "competing": true, "start": "09:15", "end": "09:45", "s": 555, "e": 585, "gen": [{"track": "General", "title": "Emacs as a Window Manager and concurrency", "speaker": "Thomas Koch", "url": "https://emacsconf.org/2026/talks/rau", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-rau.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-rau", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-rau--emacs-as-a-window-manager-and-concurrency--thomas-koch--main.webm", "day": "2026-12-13", "start": "09:25", "end": "09:45", "descHtml": "<p>Rau is one of three different Wayland Window Manager projects active right now\nand the only one written only in Elisp (at the moment).<\/p>\n\n<p>I&#x27;ll present the current state of Rau, compare it with the other two projects\n(Reka, EWM) and discuss some difficulties encountered with a focus on\nconcurrency and Emacs.<\/p>\n\n<p>Rau is already fully functional for daily use. The single threaded nature of\nEmacs however is a major issue that will require to move the major part of Rau\nfrom Elisp into an Emacs module and thus into another language.<\/p>\n\n<p><a href=\"https://github.com/thkoch2001/rau\" target=\"_blank\" rel=\"noopener\">https://github.com/thkoch2001/rau<\/a><\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Thomas Koch has a preference for logic, correctness and elegance.\nTherefore, he likes Haskell, Emacs, Nix, Postgres and tries to help the success of <a href=\"https://github.com/axiosoph/axios\" target=\"_blank\" rel=\"noopener\">https://github.com/axiosoph/axios<\/a>.\nHe deeply values open, respectful discussions with people of diverse perspectives.<\/p>", "status": "Quality check", "id": "t18", "s": 565, "e": 585, "dur": 20, "overlaps": [{"title": "Beyond shell history: Saving compilation output in Emacs", "speaker": "Jonathan Otsuka (he/him)", "track": "Development", "start": "09:25", "end": "09:35", "mins": 10, "startIso": "2026-12-13T16:25:00Z", "endIso": "2026-12-13T16:35:00Z"}], "startIso": "2026-12-13T16:25:00Z", "endIso": "2026-12-13T16:45:00Z"}], "dev": [{"track": "Development", "title": "Beyond shell history: Saving compilation output in Emacs", "speaker": "Jonathan Otsuka (he/him)", "url": "https://emacsconf.org/2026/talks/compile", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-compile.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-compile", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-compile--beyond-shell-history-saving-compilation-output-in-emacs--jonathan-otsuka--main.webm", "day": "2026-12-13", "start": "09:15", "end": "09:35", "descHtml": "<p>I often want to look up a command I ran earlier and see what it printed.\nShell history gives me the command, but not its output. Emacs compilation\nbuffers have both, but once the buffer is gone, I need somewhere else to look.<\/p>\n\n<p>I built <code>compilation-history<\/code> to save that information. It stores each\ncompilation in SQLite, including the command, output, exit code, timing,\nworking directory, and Git context. I can search previous runs, reopen their\noutput, and run a command again without having to piece it together from\nmemory or notes.<\/p>\n\n<p>I&#x27;ll show how I use the package and how it saves and displays previous runs.\nI&#x27;ll also show how I use it with AI coding agents. You can use\n<code>emacs-mcp-server<\/code> or just plain <code>emacsclient<\/code> to have an agent run commands\nthrough <code>compilation-start<\/code>. Those commands end up in the same history as my own,\nso I can go back and check what a test, build, or diagnostic command printed\nafter the agent session is over.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Jonathan Otsuka is a software engineer who enjoys working with Emacs\nLisp and Elixir. His open-source projects include\n`compilation-history`, `sops` for editing encrypted files in Emacs,\nand, more recently, `misemacs`, a tool for creating reproducible,\nself-contained Emacs builds. away from the keyboard, he enjoys\nswimming and cycling.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20compile%3A%20Beyond%20shell%20history%3A%20Saving%20compilation%20output%20in%20Emacs\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t39", "s": 555, "e": 575, "dur": 20, "overlaps": [{"title": "Emacs as a Window Manager and concurrency", "speaker": "Thomas Koch", "track": "General", "start": "09:25", "end": "09:35", "mins": 10, "startIso": "2026-12-13T16:25:00Z", "endIso": "2026-12-13T16:35:00Z"}], "startIso": "2026-12-13T16:15:00Z", "endIso": "2026-12-13T16:35:00Z"}], "startIso": "2026-12-13T16:15:00Z", "endIso": "2026-12-13T16:45:00Z"}, {"type": "break", "major": true, "start": "09:45", "end": "11:00", "s": 585, "e": 660, "mins": 75, "startIso": "2026-12-13T16:45:00Z", "endIso": "2026-12-13T18:00:00Z"}, {"type": "slot", "competing": true, "start": "11:00", "end": "13:15", "s": 660, "e": 795, "gen": [{"track": "General", "title": "DnD and Org Roam: Becoming a Better DM with Emacs", "speaker": "James R. Stoup", "url": "https://emacsconf.org/2026/talks/dnd", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "", "qaLabel": "", "pad": "https://pad.emacsconf.org/2026-dnd", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-dnd--dnd-and-org-roam-becoming-a-better-dm-with-emacs--james-r-stoup--main.webm", "day": "2026-12-13", "start": "11:00", "end": "11:20", "descHtml": "<p><a href=\"https://github.com/james-stoup/emacs-conf-presentation-2026\" target=\"_blank\" rel=\"noopener\">https://github.com/james-stoup/emacs-conf-presentation-2026<\/a><\/p>\n\n<p>Being a Dungeon Master can be quite challenging. You are\nexpected to build a world, populate it with NPCs, and craft storylines, all\nthe while keeping track of various plot threads, magic items, and player\nquests. It can quickly become overwhelming. Most DMs use a combination of\npaper handouts, notebooks, websites, and note taking software to keep track\nof everything. But there is a better way.<\/p>\n\n<p>Using Org Mode and Org Roam, we can create a system for tracking the game\nin real time. Giving the DM (or player) the tools needed to record and link\nrelevant notes, without slowing things down. Additionally, we are going to\nshow off Org Roam&#x27;s backlink visualization system for quickly discovering\nlinks in your data.<\/p>\n\n<p>There are lots of tutorials on Org Roam that focus on the Zettelkasten\nmethod. And while that is useful, most users aren&#x27;t writing research\npapers. This is a tutorial for the rest of us, a fun walk-through that\nshows off the power of Org Roam via a realistic use case.<\/p>\n\n<p>About the speaker:<\/p>\n\n<p>My name is James Stoup and I have been writing software for\n20 years. I have really fallen in love with Emacs &amp; Org Mode these past few\nyears, so in my spare time I enjoy writing tutorials to help others get\ninto it as well.<\/p>", "status": "Ready to stream", "id": "t19", "s": 660, "e": 680, "dur": 20, "overlaps": [{"title": "[Panel] Emacs, LLMs, and Free Software", "speaker": "Participants", "track": "Development", "start": "11:00", "end": "11:20", "mins": 20, "startIso": "2026-12-13T18:00:00Z", "endIso": "2026-12-13T18:20:00Z"}], "startIso": "2026-12-13T18:00:00Z", "endIso": "2026-12-13T18:20:00Z"}, {"track": "General", "title": "Bible-gateway: A Two-Edged Sword in Emacs", "speaker": "Kristjon Ciko (he/him)", "url": "https://emacsconf.org/2026/talks/bible", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-bible.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-bible", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-bible--biblegateway-a-twoedged-sword-in-emacs--kristjon-ciko--main.webm", "day": "2026-12-13", "start": "11:30", "end": "11:55", "descHtml": "<p><a href=\"https://github.com/kristjoc/bible-gateway\" target=\"_blank\" rel=\"noopener\">bible-gateway<\/a> is a simple Emacs\nclient for <a href=\"https://biblegateway.com\" target=\"_blank\" rel=\"noopener\">BibleGateway<\/a> that fetches verses,\npassages, and search results directly into Emacs.<\/p>\n\n<p>Unlike other approaches to reading the Bible in Emacs, bible-gateway doesn&#x27;t\nrequire installing extra programs, downloading Bible text modules, or signing up\nfor an API key or subscription. It simply works by fetching and parsing web\npages, and stores almost nothing locally: just a small cache for the verse of\nthe day and a short preview of each verse you&#x27;re memorising. It currently\nsupports 14 public-domain Bible versions in several languages, all fetched live.<\/p>\n\n<p>In this talk, I&#x27;ll walk through the main features with quick demos:<\/p>\n\n<ul>\n<li>Verse of the day, usable as an emacs-dashboard footer or a <code>*scratch*<\/code> buffer message<\/li>\n<li>Insert a Bible passage at point<\/li>\n<li>Read a passage in a dedicated buffer, with n/p verse-by-verse navigation<\/li>\n<li>Listen to a Bible chapter as audio, opened in the browser<\/li>\n<li>Search the Bible by keyword, with clickable, paginated results<\/li>\n<li>Follow a daily reading plan from a CSV file, with automatic progress tracking<\/li>\n<li>Compare two Bible translations side by side in one window<\/li>\n<li>Memorise verses using a touch-typing practice mode with live feedback<\/li>\n<li>Switch between the 14 supported Bible versions/languages<\/li>\n<\/ul>\n\n\n<p>About the speaker:<\/p>\n\n<p>Kristjon Ciko is a postdoc in the Department of Informatics at the University of\nOslo. His research focuses on computer networks, transport protocols, and Wi-Fi.\nKristjon has been using Emacs since 2020 and now uses it for nearly everything:\nemail, Zulip, Org mode, LaTeX, and coding (C/C++, Python, and various scripting\nlanguages). He originally built bible-gateway to show the verse of the day in\nthe emacs-dashboard footer. Over time, the package grew into a toolkit for daily\nBible reading, memorising Scripture, and preparing devotions and sermons, all\nwithout leaving Emacs.<\/p>", "status": "Ready to stream", "id": "t20", "s": 690, "e": 715, "dur": 25, "overlaps": [{"title": "[Panel] Emacs, LLMs, and Free Software", "speaker": "Participants", "track": "Development", "start": "11:30", "end": "11:55", "mins": 25, "startIso": "2026-12-13T18:30:00Z", "endIso": "2026-12-13T18:55:00Z"}], "startIso": "2026-12-13T18:30:00Z", "endIso": "2026-12-13T18:55:00Z"}, {"track": "General", "title": "Ghost in the Shell: a libghostty powered terminal for Emacs", "speaker": "Daniel Kraus (he/him)", "url": "https://emacsconf.org/2026/talks/ghostel", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-ghostel.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-ghostel", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-ghostel--ghost-in-the-shell-a-libghostty-powered-terminal-for-emacs--daniel-kraus--main.webm", "day": "2026-12-13", "start": "12:05", "end": "12:45", "descHtml": "<p>Ghostel is a terminal emulator built on libghostty-vt, the VT engine behind the Ghostty terminal.<\/p>\n\n<p>This talk gives an overview of the features Ghostel and its extensions provide.\nI briefly cover what Emacs offers out of the box (term, shell) and the existing alternatives (vterm, eat),\nand explain why a new terminal emulator for Emacs is still needed.<\/p>\n\n<p>Most of the talk is demos.\nSome show what the libghostty engine makes possible, others what Emacs Lisp integration\nmakes possible. An external terminal can give you the first but not the second.\nThe terminals inside Emacs give you the second but not the first.\nGhostel is the only one where you get both in the same buffer.<\/p>\n\n<p>To try it yourself you can install Ghostel from melpa or from\nGitHub: <a href=\"https://github.com/dakra/ghostel\" target=\"_blank\" rel=\"noopener\">https://github.com/dakra/ghostel<\/a><\/p>\n\n<p>About the speaker:<\/p>\n\n<p>Daniel Kraus discovered Emacs over 25 years ago and is the author of numerous Emacs\npackages and other free software. Professionally he works with Python, Java and\nTypeScript, but privately he favors Lisps, mainly Clojure and Elisp.<\/p>\n\n<p>In this talk he introduces Ghostel, a terminal emulator for Emacs built on the VT engine\nfrom Ghostty, and demos what it makes possible that no other terminal can.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:daniel@kraus.my?subject=Comment%20for%20EmacsConf%202023%20ghostel%3A%20Ghost%20in%20the%20Shell%3A%20a%20libghostty%20powered%20terminal%20for%20Emacs\" target=\"_blank\" rel=\"noopener\">daniel@kraus.my<\/a><\/p>", "status": "Waiting for video from speaker", "id": "t21", "s": 725, "e": 765, "dur": 40, "overlaps": [{"title": "[Panel] Emacs, LLMs, and Free Software", "speaker": "Participants", "track": "Development", "start": "12:05", "end": "12:45", "mins": 40, "startIso": "2026-12-13T19:05:00Z", "endIso": "2026-12-13T19:45:00Z"}], "startIso": "2026-12-13T19:05:00Z", "endIso": "2026-12-13T19:45:00Z"}, {"track": "General", "title": "Text alignment in Emacs", "speaker": "Jeff Trull (he/him)", "url": "https://emacsconf.org/2026/talks/align", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-align.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-align", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-align--columnaligning-text-in-emacs--jeff-trull--main.webm", "day": "2026-12-13", "start": "12:55", "end": "13:15", "descHtml": "<p>Emacs has a rich set of features for aligning text vertically. The &quot;fill&quot;\nfeatures align text at the right or left edges of a paragraph, while\n&quot;indent&quot; adds space at the start of a line based on the level within an\noutline, or the depth of a block in code.<\/p>\n\n<p>Emacs also has a framework for lining up text <strong>inside<\/strong> a line to match\nadjacent lines, creating the appearance of columns. For example, some\ncoders like to have equal signs in a series of assignment statements line\nup, like this:<\/p>\n\n<code>apple    = 12;\nrambutan = 42;\n<\/code>\n\n<p>The <a href=\"https://www.gnu.org/software/emacs/manual///html_node/emacs/Code-Alignment.html\" target=\"_blank\" rel=\"noopener\">align.el family of functions<\/a> provides functions like align, which is the entry point for mode-based code alignment, as well as align-regexp, which gives interactive, user-defined access to the same features.\nThe presenter will give a basic introduction to the user-facing features before diving into a technical explanation of how to use the framework at the Lisp level to create your own alignment rules and features.\nThe technical portion will touch on packages like rx and peg in addition to align.el.<\/p>\n\n<p>Format: <strong>20 minutes<\/strong> and outline:<\/p>\n\n<ul>\n<li>Lining Things Up\n\n<ul>\n<li>Introduction<\/li>\n<li>Terminology: justification, indentation, column alignment<\/li>\n<\/ul>\n<\/li>\n<li>Alignment in Text Modes\n\n<ul>\n<li>Fill (and justification)<\/li>\n<li>Column Alignment<\/li>\n<\/ul>\n<\/li>\n<li>Alignment in Code\n\n<ul>\n<li>Fill in Comments<\/li>\n<li>Column Alignment for Code Elements<\/li>\n<li>Structured Regular Expressions with rx<\/li>\n<li>Replacing Regexps with PEG Parsers<\/li>\n<\/ul>\n<\/li>\n<\/ul>\n\n\n<p>About the speaker:<\/p>\n\n<p>Jeff is a long-time Emacs user working on improving his ELisp skills.\nThe dominance of VSCode makes him sad.<\/p>\n\n<p>He discovered the align.el framework while trying to improve Emacs\nformatting support for a C++ library he uses, Boost.SML\n<a href=\"https://github.com/boost-ext/sml\" target=\"_blank\" rel=\"noopener\">https://github.com/boost-ext/sml<\/a>.<\/p>", "status": "Ready to stream", "id": "t22", "s": 775, "e": 795, "dur": 20, "overlaps": [{"title": "[Panel] Emacs, LLMs, and Free Software", "speaker": "Participants", "track": "Development", "start": "12:55", "end": "13:15", "mins": 20, "startIso": "2026-12-13T19:55:00Z", "endIso": "2026-12-13T20:15:00Z"}], "startIso": "2026-12-13T19:55:00Z", "endIso": "2026-12-13T20:15:00Z"}], "dev": [{"track": "Development", "title": "[Panel] Emacs, LLMs, and Free Software", "speaker": "Participants", "url": "https://emacsconf.org/2026/talks/llms", "watchUrl": "https://live.emacsconf.org/2026/watch/dev/", "mpvCmd": "mpv https://live0.emacsconf.org/dev.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-llms.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-llms", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-dev", "chatChan": "#emacsconf-dev", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-llms--meetup-about-llms--participants--main.webm", "day": "2026-12-13", "start": "11:00", "end": "13:15", "descHtml": "<p> <strong>Important<\/strong>: The views expressed by the panelists do not\n represent official position of FSF and the GNU project. They are no\n less and no more than individual views of the invited panelists.<\/p>\n\n<p>The topic of AI (as a broad concept) and its flagship technology -\nLLMs - is rather controversial. Some of us enthusiastically accept the\ntechnology and its potential to change lives for the better; some are\nmore cautious, or outright question the long-term consequences for\nindividuals, countries, and the whole world; raise ethical concerns,\nor point to high energy consumption (especially concentrated in USA).\nHowever, there is no doubt that Emacs (and the whole world) cannot\nignore the topic.<\/p>\n\n<p>The Emacs community already has both proponents and opponents of\nthe LLMs and a number of LLM integrations have appeared over the\nlast few years.  Here, we have brought a number of Emacs users\nwith very different views about AI together, to make the range of\npositions explicit and to explore how Emacs and its community can\nsupport different approaches without fracturing.<\/p>\n\n<p>We tried our best to lay out the questions constructively, and to\navoid the general topics that have already been beaten to death\nin online discussions across the web. We ask both the panel\nparticipants and the EmacsConf audience to approach the\ndiscussion the same way: with the goal of understanding each\nother&#x27;s positions and finding ways for different choices to\ncoexist.<\/p>\n\n<p>Keep in mind that &quot;AI&quot; and &quot;LLM&quot; terms can often mean a number of very\ndifferent things. For example, LLMs can mean large language\nmodel-based text generators, text embedding search models, voice\nrecognition, or even anything related to the field of neural networks\nor machine learning. There is also often a confusion with people using\nthe word &quot;LLM&quot; referring to the most popular proprietary generative\nmodels, although there are also open-weight language models or\nlanguage models that can run locally.  &quot;AI&quot; is also often used\ninterchangeably with &quot;LLM&quot; while it can also refer, say, to symbolic\nartificial intelligence systems.<\/p>\n\n<p>The questions below will use &quot;AI&quot; as a broad term that covers\neverything, not just the popular large language models.\nThe &quot;LLM&quot; models will include large language models that can generate\ntext, not limited to the popular SaaSS proprietary models, but also\nincluding local LLMs and open-weight models.<\/p>\n\n<p>P.S. There is no system but GNU, and Linux is one of its kernels :)<\/p>\n\n<h2>Questions<\/h2>\n\n<ol>\n<li><p>If you were to imagine an ideal AI software you would use with\n Emacs, how would it look like? How would it <strong>not<\/strong> look like?\n Would it be LLM text generator or entirely different architecture?\n What freedoms would it need: free/libre source code, open weights\n and training data if it is an LLM model, or something else?\n If your answer is that no such software should exist, that is a\n valid answer.<\/p><\/li>\n<li><p>There is a broad range of uses of AI within Emacs. Pick an\n Emacs-related scenario that you find especially exciting or\n worrisome and offer us a sense of why that is capturing your\n attention.<\/p><\/li>\n<li><p>LLM-generated text can show up in many places not limited to\n source code (commit messages, documentation, mailing lists,\n etc). What do you think about harms or benefits (if any) of\n LLM-generated text in non-code scenarios?<\/p><\/li>\n<li><p>Imagine a partly or fully LLM-generated code submitted to Emacs\n that implements a long-awaited feature, for example\n multi-threading support in Emacs or time-zone support in\n Org. How would you deal with such submission as a maintainer or\n as a user? What motivates your judgement? You can answer as a\n maintainer, as a user, or as both.<\/p><\/li>\n<li><p>What is one thing the Emacs community should build, document, or\n support around AI (be it LLM chatbots or other machine learning\n tech) in the next year? And one thing it should decline to do?<\/p><\/li>\n<\/ol>\n\n\n<p><strong>Note that you can ask other questions not limited to the above\nduring public Q&amp;A session after the panel discussion<\/strong><\/p>\n\n<p>Related:\n<a href=\"https://lists.gnu.org/archive/html/emacsconf-org/2026-08/msg00007.html\" target=\"_blank\" rel=\"noopener\">https://lists.gnu.org/archive/html/emacsconf-org/2026-08/msg00007.html<\/a><\/p>\n\n<h2>Responses in written form<\/h2>\n\n\n\n<p>We invite all the Emacs users to participate in the discussion\nasynchronously, in addition to the live Q&amp;A session. Both before and\nafter the conference. See <a href=\"https://emacsconf.org/2026/discussion/\" target=\"_blank\" rel=\"noopener\">this announcement<\/a>.\nThe written answers will be collected below.<\/p>\n\n<ol>\n<li><p>Anonymous response #1<\/p><\/li>\n<li><p>Response from Jean Louis<\/p><\/li>\n<li><p>Response from Christoph Herzog<p>I don&#x27;t have a strong opinion here but I understand that this topic\ncreates a lot of emotion and controversy. May be the discussion would\ngain some clarity if the heuristic differentiation between primarily\ntechnical and primarily political and economic aspects would be more\nconsidered?<\/p><p>To give an example: If LLMs are used for code generation the danger that\npeople using them show a tendency of relying on them too uncritically\nwhile these models may (by their technical design) make potentially\nsevere mistakes is rather a technical issue (admittedly with a\npsychological element in it) than a political one.<\/p><p>The questions of copyrights and the question of who owns and controls\nthese LLMs and has the power to regulate access to them are questions\nthat are not primarily related to technology. These are more political\nquestions and IMHO very important ones.<\/p><p>Of course, the categories overlap but heuristically it may be worthwhile\nto look at them separately.<\/p><\/p><\/li>\n<li><p><a href=\"https://gsilvers.github.io/me/posts/20261129-emacs-conf.html\" target=\"_blank\" rel=\"noopener\">./greg.out - Emacs Conference - Myself and Panel Questions<\/a><\/p><\/li>\n<li><p>Response from Chong Yidong<\/p><\/li>\n<li><p><a href=\"https://protesilaos.com/codelog/2026-12-06-emacs-emacsconf-ai-panel-comments/\" target=\"_blank\" rel=\"noopener\">Response from Protesilaos Stavrou<\/a><\/p><\/li>\n<li><p>Anonymous response #2<\/p><\/li>\n<li><p><a href=\"https://toobnix.org/w/4Jn1WHbLmJweEDyMCzkQva\" target=\"_blank\" rel=\"noopener\">Followup discussion about symbolic AI at #lispyGopherClimate; see second half<\/a><\/p><\/li>\n<li><p><a href=\"https://gsilvers.github.io/me/posts/20261129-emacs-conf.html\" target=\"_blank\" rel=\"noopener\">./greg.out - Emacs Conference - Myself and Panel Questions<\/a><\/p><\/li>\n<\/ol>\n\n\n<p>See also this <a href=\"https://www.reddit.com/r/emacs/comments/1y7j8bj/share_your_thoughts_about_llm_and_emacs_community/\" target=\"_blank\" rel=\"noopener\">Reddit discussion<\/a><\/p>\n\n<h2>Extra references<\/h2>\n\n<ul>\n<li><p><a href=\"https://toobnix.org/w/rPKt4GRBwLeWzF3VcMFWNo\" target=\"_blank\" rel=\"noopener\">Kent Pitman and Daniel Stenberg discussing LLM vulnerability reports for curl<\/a><\/p><\/li>\n<li><p><a href=\"https://d.ibtimes.co.uk/en/file/378/ai-penalty.pdf\" target=\"_blank\" rel=\"noopener\">Negative effects of using AI for homeworks<\/a><\/p><\/li>\n<li><p><a href=\"https://www.sciencedirect.com/science/article/pii/S2666920X25000013?via%3Dihub\" target=\"_blank\" rel=\"noopener\">metareview on subject of using AI for studying<\/a><\/p><\/li>\n<\/ul>\n\n\n<h2>About speakers<\/h2>\n\n<p><em>Alvaro Ramirez<\/em>: Alvaro is the author of numerous Emacs packages, and\nagent-shell.el in particular. His agent-shell provides an Emacs-native\nuser interface to various LLM agents (via the Agent Client Protocol).<\/p>\n\n<p><em>Andrew Hyatt<\/em>: Andrew is the author of several packages including\nwebsocket, ekg (sqlite-backed notes), triples (a knowledge graph\nabstraction based on sqlite), and the llm and vecdb packages for\nproviding abstracted, unified APIs on top of a variety of LLM\nproviders and vector databases, respectively.<\/p>\n\n<p><em>Corwin Brust<\/em>: Corwin Brust is a Minneapolis-based developer and\nlong-time GNU and free software advocate, volunteer, and\ncontributor. He believes that Machine Learning is the renaissance and\nnot everyone is going to like it. It&#x27;s gunpowder for Information\nSecurity and Simple Machines for End-User accessibility, for example\nto do work normally reserved for technologists.<\/p>\n\n<p><em>Divya Ranjan<\/em>: Divya is a free software programmer and Emacs\nhacker. He authored Emureader (previously called Emacs Reader) and\nco-authored the canvas patch with Daniel Mendler. Divya is radically\nagainst using LLMs in free software projects.<\/p>\n\n<p><em>Karthik Chikmagalur<\/em>: Karthik is the author and maintainer of\ngptel.el - LLM integration package for Emacs.  He is also a\nsignificant Org mode contributor, co-authoring asynchronous LaTeX\npreview feature.<\/p>\n\n<p><em>Kent M Pitman<\/em>: A five-decade Emacs user, Kent contributed libraries\nto early TECO-based Emacs. He later developed KBEmacs, an integration\nof the MIT AI Lab&#x27;s Programmer&#x27;s Apprentice with Lisp Machine Zmacs,\nand he developed CREF, a pre-web hypertext editor, for the Open\nUniversity&#x27;s Human Cognition Research Laboratory. Today he often blogs\nhis concerns about social justice and climate change, both of which\nstrongly influence his nuanced stands on AI.<\/p>\n\n<p><em>Screwlisp<\/em>: screwlisp is the host of lispyGopherClimate show (with\nguests including Amin Bandali, Sacha Chua, Ihor Radchenko, and\nothers). He uses Emacs for ANSI common lisp and LambdaMOO\nVR. screwlisp opposes LLMs and the negative side effects of the\ncurrent LLM technology on global warming.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:yantar92@posteo.net?subject=Comment%20for%20EmacsConf%202023%20llms%3A%20%5BPanel%5D%20Emacs%2C%20LLMs%2C%20and%20Free%20Software\" target=\"_blank\" rel=\"noopener\">yantar92@posteo.net<\/a><\/p>", "status": "Waiting for a caption volunteer", "id": "t40", "s": 660, "e": 795, "dur": 135, "overlaps": [{"title": "DnD and Org Roam: Becoming a Better DM with Emacs", "speaker": "James R. Stoup", "track": "General", "start": "11:00", "end": "11:20", "mins": 20, "startIso": "2026-12-13T18:00:00Z", "endIso": "2026-12-13T18:20:00Z"}, {"title": "Bible-gateway: A Two-Edged Sword in Emacs", "speaker": "Kristjon Ciko (he/him)", "track": "General", "start": "11:30", "end": "11:55", "mins": 25, "startIso": "2026-12-13T18:30:00Z", "endIso": "2026-12-13T18:55:00Z"}, {"title": "Ghost in the Shell: a libghostty powered terminal for Emacs", "speaker": "Daniel Kraus (he/him)", "track": "General", "start": "12:05", "end": "12:45", "mins": 40, "startIso": "2026-12-13T19:05:00Z", "endIso": "2026-12-13T19:45:00Z"}, {"title": "Text alignment in Emacs", "speaker": "Jeff Trull (he/him)", "track": "General", "start": "12:55", "end": "13:15", "mins": 20, "startIso": "2026-12-13T19:55:00Z", "endIso": "2026-12-13T20:15:00Z"}], "startIso": "2026-12-13T18:00:00Z", "endIso": "2026-12-13T20:15:00Z"}], "startIso": "2026-12-13T18:00:00Z", "endIso": "2026-12-13T20:15:00Z"}, {"type": "break", "major": false, "start": "13:15", "end": "13:25", "s": 795, "e": 805, "mins": 10, "startIso": "2026-12-13T20:15:00Z", "endIso": "2026-12-13T20:25:00Z"}, {"type": "slot", "competing": false, "start": "13:25", "end": "13:45", "s": 805, "e": 825, "gen": [{"track": "General", "title": "Revisiting Emacs Mouse Interactions with Anju", "speaker": "Charles Y. Choi", "url": "https://emacsconf.org/2026/talks/anju", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "qaLabel": "#emacsconf-gen, speaker nick: kickingvegas", "pad": "https://pad.emacsconf.org/2026-anju", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-anju--revisiting-emacs-mouse-interactions-with-anju--charles-y-choi--main.webm", "day": "2026-12-13", "start": "13:25", "end": "13:45", "descHtml": "<p>Anju (안주) is a project to align mouse interactions in Emacs with contemporary expectations in 2026. Effort towards this alignment is made in the areas of context-sensitive menus, de-emphasis of middle mouse button usage, support for direct manipulation, and re-organization of the main menu bar. The features offered by Anju are opinionated, but avoids unconventional behavior. Anju aspires to bring a calmer mouse experience to Emacs.<\/p>\n\n<p>This talk will present an overview of Anju (<a href=\"https://kickingvegas.github.io/anju/\" target=\"_blank\" rel=\"noopener\">https://kickingvegas.github.io/anju/<\/a>), describing its design decisions and implementation.<\/p>\n\n<p>About the speaker: Charles Choi is a Computer Engineer and Emacs enthusiast.<\/p>", "status": "Ready to stream", "id": "t23", "s": 805, "e": 825, "dur": 20, "overlaps": [], "startIso": "2026-12-13T20:25:00Z", "endIso": "2026-12-13T20:45:00Z"}], "dev": [], "startIso": "2026-12-13T20:25:00Z", "endIso": "2026-12-13T20:45:00Z"}, {"type": "break", "major": false, "start": "13:45", "end": "13:55", "s": 825, "e": 835, "mins": 10, "startIso": "2026-12-13T20:45:00Z", "endIso": "2026-12-13T20:55:00Z"}, {"type": "slot", "competing": false, "start": "13:55", "end": "14:16", "s": 835, "e": 856, "gen": [{"track": "General", "title": "prefix-tab-groups", "speaker": "marco wahl (he)", "url": "https://emacsconf.org/2026/talks/prefix", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-prefix.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-prefix", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-prefix--prefixtabgroups--marco-wahl--main.webm", "day": "2026-12-13", "start": "13:55", "end": "14:16", "descHtml": "<p>about using a certain prefixing as an alternative to grouping with parens and about using that to write (e)lisp code and how Emacs can help with all of that.<\/p>\n\n<p>about the speaker:<\/p>\n\n<ul>\n<li>an old earthling wants to share an idea about text structuring.<\/li>\n<li>he actually uses this structuring for personal note taking and programming.<\/li>\n<li>he typically uses lower case letters for writing.<\/li>\n<\/ul>", "status": "Ready to stream", "id": "t24", "s": 835, "e": 856, "dur": 21, "overlaps": [], "startIso": "2026-12-13T20:55:00Z", "endIso": "2026-12-13T21:16:00Z"}], "dev": [], "startIso": "2026-12-13T20:55:00Z", "endIso": "2026-12-13T21:16:00Z"}, {"type": "break", "major": false, "start": "14:16", "end": "14:25", "s": 856, "e": 865, "mins": 9, "startIso": "2026-12-13T21:16:00Z", "endIso": "2026-12-13T21:25:00Z"}, {"type": "slot", "competing": false, "start": "14:25", "end": "14:45", "s": 865, "e": 885, "gen": [{"track": "General", "title": "Emacs on Android - Emacs for the next 40 years", "speaker": "Greg Silverstein (he/him)", "url": "https://emacsconf.org/2026/talks/android", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-android.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-android", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-android--emacs-on-android-emacs-for-the-next-40-years--greg-silverstein--main.webm", "day": "2026-12-13", "start": "14:25", "end": "14:45", "descHtml": "<p>I consider Emacs&#x27; most important feature in the past few years the official Android builds of Emacs.<\/p>\n\n<p>Software engineers are often more aligned with the free as in speech version of free software and less about the free as in beer. We are lucky and work in a well compensated field. Pressures of ai and regimes are pushing the price of computing up and many people may only have a smart phone in the future. Many already do in the developing world. In the developed world price pressure may push to poor from desktops and laptops as datacenters eat up the silicon. We need to make sure Emacs meets its future users where they are to have it last the nest 40 years. Being where the users are is what gave us the vibrant ecosystem we have today.<\/p>\n\n<p>In 2026 we also are learning that being sedentary at a computer is not great for health. Having real computing on the go is more important than ever.<\/p>\n\n<p>I will demonstrate Emacs on mobile and its quirks as a user and make a plea to the community to focus on and help improve this valuable feature in the next years. I would like to cover<\/p>\n\n<ul>\n<li>Emacs and android installation<\/li>\n<li>Coziness and fonts<\/li>\n<li>Some use cases<\/li>\n<li>Advocate that people use and contribute to the community<\/li>\n<\/ul>\n\n\n<p>About the speaker:<\/p>\n\n<p>My name is Greg Silverstein. While not a regular Emacs contributor nor a very active community member, I have been a user of Emacs on and off for 20 years or so, and very heavily for the last five.<\/p>\n\n\n\n\n<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20android%3A%20Emacs%20on%20Android%20-%20Emacs%20for%20the%20next%2040%20years\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Ready to stream", "id": "t25", "s": 865, "e": 885, "dur": 20, "overlaps": [], "startIso": "2026-12-13T21:25:00Z", "endIso": "2026-12-13T21:45:00Z"}], "dev": [], "startIso": "2026-12-13T21:25:00Z", "endIso": "2026-12-13T21:45:00Z"}, {"type": "break", "major": false, "start": "14:45", "end": "15:00", "s": 885, "e": 900, "mins": 15, "startIso": "2026-12-13T21:45:00Z", "endIso": "2026-12-13T22:00:00Z"}, {"type": "slot", "competing": false, "start": "15:00", "end": "15:10", "s": 900, "e": 910, "gen": [{"track": "General", "title": "Sunday closing remarks", "speaker": "Organizers", "url": "https://emacsconf.org/2026/talks/sun-close", "watchUrl": "https://live.emacsconf.org/2026/watch/gen/", "mpvCmd": "mpv https://live0.emacsconf.org/gen.webm &", "qaUrl": "https://media.emacsconf.org/2026/current/bbb-sun-close.html", "qaLabel": "BigBlueButton Q&A", "pad": "https://pad.emacsconf.org/2026-sun-close", "chatUrl": "https://chat.emacsconf.org/?join=emacsconf,emacsconf-gen", "chatChan": "#emacsconf-gen", "recordingUrl": "https://media.emacsconf.org/2026/emacsconf-2026-sun-close--sunday-closing-remarks--main.webm", "day": "2026-12-13", "start": "15:00", "end": "15:10", "descHtml": "<p>Questions or comments? Please e-mail <a href=\"mailto:emacsconf-org-private@gnu.org?subject=Comment%20for%20EmacsConf%202023%20sun-close%3A%20Sunday%20closing%20remarks\" target=\"_blank\" rel=\"noopener\">emacsconf-org-private@gnu.org<\/a><\/p>", "status": "Ready to stream", "id": "t26", "s": 900, "e": 910, "dur": 10, "overlaps": [], "startIso": "2026-12-13T22:00:00Z", "endIso": "2026-12-13T22:10:00Z"}], "dev": [], "startIso": "2026-12-13T22:00:00Z", "endIso": "2026-12-13T22:10:00Z"}]}};
+const LOCKED_DAY = "2026-12-13";
+const DEFAULT_DAY = "2026-12-13";
+
+const TZ_CHOICES = [
+  ["auto", "Local Browser Time"],
+  ["UTC", "UTC"],
+  ["America/New_York", "US/Eastern (EST)"],
+  ["America/Chicago", "US/Central (CST)"],
+  ["America/Denver", "US/Mountain (MST)"],
+  ["America/Los_Angeles", "US/Pacific (PST)"],
+  ["Europe/London", "Europe/London (GMT)"],
+  ["Europe/Paris", "Europe/Paris (CET)"],
+  ["Europe/Athens", "Europe/Athens (EET)"],
+  ["Asia/Kolkata", "Asia/Kolkata (IST)"],
+  ["Asia/Singapore", "Asia/Singapore (+08)"],
+  ["Asia/Tokyo", "Asia/Tokyo (JST)"],
+];
+
+const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+let selectedTz = localStorage.getItem("ec26-tz") || "auto";
+
+// Day selection: locked page -> URL param -> default
+const urlParams = new URLSearchParams(window.location.search);
+const paramDay = urlParams.get("day");
+let currentDay = LOCKED_DAY || (paramDay === "sun" || paramDay === "2026-12-13" ? "2026-12-13" : (paramDay === "sat" || paramDay === "2026-12-12" ? "2026-12-12" : DEFAULT_DAY));
+let currentFilter = "all";
+const expandedRows = new Set();
+const rowMode = new Map();
+const PX_PER_MIN = 1.9;
+
+function activeTz() {
+  return selectedTz === "auto" ? browserTz : selectedTz;
+}
+
+function fmtTime(iso) {
+  const d = new Date(iso);
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: activeTz(),
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+}
+
+function tzShortName() {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: activeTz(),
+      timeZoneName: "short",
+    }).formatToParts(new Date("2026-12-12T16:00:00Z"));
+    const p = parts.find(x => x.type === "timeZoneName");
+    return p ? p.value : activeTz();
+  } catch {
+    return activeTz();
+  }
+}
+
+function localMinOfDay(iso) {
+  const d = new Date(iso);
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: activeTz(),
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
+  const m = parseInt(parts.find(p => p.type === "minute").value, 10);
+  return h * 60 + m;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function renderCalBlock(t, blockStartMs, isActive) {
+  const cls = t.track === "General" ? "gen" : "dev";
+  const offsetMin = (Date.parse(t.startIso) - blockStartMs) / 60000;
+  const top = Math.round(offsetMin * PX_PER_MIN) + 2;
+  const h = Math.max(20, Math.round(t.dur * PX_PER_MIN) - 4);
+  const isTiny = h < 32;
+  const isCompact = !isTiny && h < 48;
+  const showSpeaker = h >= 52;
+  const st = fmtTime(t.startIso);
+  const en = fmtTime(t.endIso);
+  return `
+    <div class="cal-block ${cls} ${isTiny ? "tiny" : ""} ${isCompact ? "compact" : ""} ${isActive ? "active-block" : ""}"
+         style="top:${top}px;height:${h}px;"
+         data-talk-id="${t.id}"
+         role="button"
+         tabindex="0"
+         title="${st}–${en} · ${esc(t.title)} (${esc(t.speaker)})">
+      <div class="cal-meta">
+        <span>${st}–${en}</span>
+        <span>${t.dur}m ${isActive ? "▾" : "▸"}</span>
+      </div>
+      <div class="cal-title">${esc(t.title)}</div>
+      ${showSpeaker ? `<div class="cal-speaker">${esc(t.speaker)}</div>` : ""}
+    </div>
+  `;
+}
+
+function renderDetailCard(t, isCompeting, isFocused) {
+  const cls = t.track === "General" ? "gen" : "dev";
+  const st = fmtTime(t.startIso);
+  const en = fmtTime(t.endIso);
+  const descBlock = t.descHtml
+    ? `<div class="detail-desc">${t.descHtml}</div>`
+    : `<div class="detail-desc" style="color:var(--muted-foreground);font-style:italic;">No extended abstract listed on EmacsConf page.</div>`;
+
+  const links = [];
+  if (t.url) links.push(`<a class="chip-link" href="${esc(t.url)}" target="_blank" rel="noopener">Talk Page ↗</a>`);
+  if (t.watchUrl) links.push(`<a class="chip-link" href="${esc(t.watchUrl)}" target="_blank" rel="noopener">Watch Live ↗</a>`);
+  if (t.qaUrl) links.push(`<a class="chip-link" href="${esc(t.qaUrl)}" target="_blank" rel="noopener">${esc(t.qaLabel || "Q&A")} ↗</a>`);
+  if (t.pad) links.push(`<a class="chip-link" href="${esc(t.pad)}" target="_blank" rel="noopener">Etherpad ↗</a>`);
+  if (t.chatUrl) links.push(`<a class="chip-link" href="${esc(t.chatUrl)}" target="_blank" rel="noopener">IRC ${esc(t.chatChan)} ↗</a>`);
+
+  const mpvBlock = t.mpvCmd
+    ? `<div class="mpv-row"><code>${esc(t.mpvCmd)}</code><button class="copy-btn" data-copy="${esc(t.mpvCmd)}">Copy</button></div>`
+    : "";
+
+  const focusToggle = isCompeting
+    ? `<button type="button"
+         class="focus-switch ${isFocused ? "on" : ""}"
+         role="switch"
+         aria-checked="${isFocused}"
+         data-focus-talk="${isFocused ? "split" : `talk:${t.id}`}"
+         title="${isFocused ? "Turn off Focus to return to Split view" : "Focus only this talk at full width"}">
+         <span>Focus</span>
+         <span class="switch-track"><span class="switch-thumb"></span></span>
+       </button>`
+    : "";
+
+  return `
+    <div class="detail-card ${cls}">
+      <div class="detail-head">
+        <span class="detail-head-left">
+          <span class="track-pill"><span class="dot dot-${cls}"></span>${t.track}</span>
+          <span>${st}–${en} (${t.dur}m)</span>
+        </span>
+        ${focusToggle}
+      </div>
+      <div class="detail-title">${esc(t.title)}</div>
+      <div class="detail-speaker">${esc(t.speaker)}</div>
+      ${descBlock}
+      <div class="detail-links">${links.join("")}</div>
+      ${mpvBlock}
+    </div>
+  `;
+}
+
+function hourMarksForBand(startIso, endIso, isFirst) {
+  let ticks = "";
+  let lines = "";
+  const sMs = Date.parse(startIso);
+  const eMs = Date.parse(endIso);
+  // Step through every hour boundary in UTC (and handle 30-min offset zones like IST!)
+  const firstMin = localMinOfDay(startIso);
+  const durMin = Math.round((eMs - sMs) / 60000);
+  const offsetToNextHour = (60 - (firstMin % 60)) % 60;
+  for (let off = offsetToNextHour; off < durMin; off += 60) {
+    const top = Math.round(off * PX_PER_MIN);
+    const label = fmtTime(new Date(sMs + off * 60000).toISOString());
+    ticks += `<div class="hour-tick" style="top:${Math.max(7, top)}px">${label}</div>`;
+    lines += `<div class="hour-line" style="top:${top}px"></div>`;
+  }
+  if (isFirst && offsetToNextHour !== 0) {
+    ticks = `<div class="hour-tick" style="top:7px">${fmtTime(startIso)}</div>` + ticks;
+  }
+  return { ticks, lines };
+}
+
+function visibleSlotKeys() {
+  const day = DATA[currentDay];
+  const keys = [];
+  day.blocks.forEach(b => {
+    if (b.type !== "slot") return;
+    if (currentFilter === "competing" && !b.competing) return;
+    if (currentFilter === "solo" && b.competing) return;
+    if (currentFilter === "breaks") return;
+    keys.push(`${currentDay}-${b.start}-${b.end}`);
+  });
+  return keys;
+}
+
+function updateToggleAllBtn() {
+  const keys = visibleSlotKeys();
+  const btn = document.getElementById("toggleAllBtn");
+  if (!keys.length) { btn.style.display = "none"; return; }
+  btn.style.display = "";
+  const allOpen = keys.every(k => expandedRows.has(k));
+  btn.textContent = allOpen ? "Collapse All" : "Expand All";
+}
+
+function render() {
+  const day = DATA[currentDay];
+  const tzName = tzShortName();
+  document.getElementById("tzLegend").textContent = `${tzName} (${activeTz()}) · Click any talk to expand`;
+
+  document.querySelectorAll("#dayTabs .seg-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.day === currentDay);
+  });
+
+  const majorBreakBlock = day.blocks.find(b => b.type === "break" && b.major);
+  const majorRange = majorBreakBlock ? `${fmtTime(majorBreakBlock.startIso)}–${fmtTime(majorBreakBlock.endIso)}` : "None";
+  const majorDur = majorBreakBlock ? `(${majorBreakBlock.mins}m) · no talks` : "";
+
+  document.getElementById("stats").innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Talks</div>
+      <div class="stat-val">${day.talkCount}</div>
+      <div class="stat-sub">${day.genCount} Gen · ${day.devCount} Dev</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Competing Pairs</div>
+      <div class="stat-val">${day.overlapPairs}</div>
+      <div class="stat-sub">Gen vs Dev overlaps</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Midday Break</div>
+      <div class="stat-val">${majorRange}</div>
+      <div class="stat-sub">${majorDur}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">All Breaks / Gaps</div>
+      <div class="stat-val">${day.breakCount}</div>
+      <div class="stat-sub">Incl. Q&amp;A transitions</div>
+    </div>
+  `;
+
+  let compIdx = 0;
+  const enriched = day.blocks.map(b => {
+    if (b.type === "slot" && b.competing) {
+      compIdx++;
+      return { ...b, compNum: compIdx, compVariant: compIdx % 2 === 1 ? "a" : "b" };
+    }
+    return b;
+  });
+
+  const filtered = enriched.filter(b => {
+    if (currentFilter === "all") return true;
+    if (currentFilter === "breaks") return b.type === "break";
+    if (currentFilter === "competing") return b.type === "slot" && b.competing;
+    if (currentFilter === "solo") return b.type === "slot" && !b.competing;
+    return true;
+  });
+
+  const html = filtered.map((b, idx) => {
+    const bandDur = b.e - b.s;
+    const bandH = Math.max(b.type === "break" ? (b.major ? 96 : 14) : 26, Math.round(bandDur * PX_PER_MIN));
+    const st = fmtTime(b.startIso);
+    const en = fmtTime(b.endIso);
+    const { ticks, lines } = currentFilter === "all"
+      ? hourMarksForBand(b.startIso, b.endIso, idx === 0)
+      : { ticks: `<div class="hour-tick" style="top:12px">${st}</div>`, lines: "" };
+
+    if (b.type === "break") {
+      const inner = b.major
+        ? `<div class="break-band-inner major">
+             <span>MIDDAY BREAK · No talks scheduled</span>
+             <span style="font-family:var(--font-mono);">${st}–${en} (${b.mins}m)</span>
+           </div>`
+        : `<div class="break-band-inner minor">
+             ${b.mins >= 10 ? `Break · ${st}–${en} (${b.mins}m)` : `${b.mins}m gap`}
+           </div>`;
+      return `
+        <div class="band-wrapper">
+          <div class="band break-band" style="height:${bandH}px;">
+            <div class="band-gutter">${ticks}</div>
+            <div class="band-content">${lines}${inner}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    const rowKey = `${currentDay}-${b.start}-${b.end}`;
+    const isExp = expandedRows.has(rowKey);
+    const mode = rowMode.get(rowKey) || "split";
+    const focusedTalkId = mode.startsWith("talk:") ? mode.slice(5) : null;
+    const compCls = b.competing ? `comp-${b.compVariant}` : "";
+    const badgeCls = b.competing ? `badge-${b.compVariant}` : "badge-solo";
+    const badgeTxt = b.competing ? `⚡ Competing Set #${b.compNum}` : "Solo";
+    const pairTag = b.competing ? `<span class="pair-tag">⚡ Set #${b.compNum}</span>` : "";
+
+    const allTalks = [...b.gen, ...b.dev];
+    const blockStartMs = Date.parse(b.startIso);
+    const calBlocks = allTalks.map(t => {
+      const active = isExp && (!focusedTalkId || focusedTalkId === t.id);
+      return renderCalBlock(t, blockStartMs, active);
+    }).join("");
+
+    let drawerHtml = "";
+    if (isExp) {
+      let gridHtml = "";
+      let isSingleGrid = !b.competing || !!focusedTalkId;
+
+      if (focusedTalkId) {
+        const target = allTalks.find(t => t.id === focusedTalkId) || allTalks[0];
+        gridHtml = renderDetailCard(target, b.competing, true);
+      } else if (b.competing) {
+        const genCol = `<div class="drawer-col">${b.gen.map(t => renderDetailCard(t, true, false)).join("")}</div>`;
+        const devCol = `<div class="drawer-col">${b.dev.map(t => renderDetailCard(t, true, false)).join("")}</div>`;
+        gridHtml = genCol + devCol;
+      } else {
+        gridHtml = allTalks.map(t => renderDetailCard(t, false, false)).join("");
+      }
+
+      drawerHtml = `
+        <div class="drawer-row">
+          <div class="drawer-gutter"></div>
+          <div class="drawer-wrap">
+            <div class="drawer-box ${compCls}">
+              <div class="drawer-bar">
+                <div class="drawer-bar-left">
+                  <span>${st}–${en} ${tzName}</span>
+                  <span class="badge ${badgeCls}">${badgeTxt}</span>
+                </div>
+                <div class="drawer-bar-right">
+                  <button class="row-close-btn" data-collapse-row="${rowKey}">Collapse</button>
+                </div>
+              </div>
+              <div class="drawer-grid ${isSingleGrid ? "single" : ""}">${gridHtml}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="band-wrapper ${isExp ? "has-drawer" : ""}" data-row-key="${rowKey}">
+        <div class="band slot-band" style="height:${bandH}px;">
+          <div class="band-gutter">${ticks}</div>
+          <div class="band-content">
+            ${lines}
+            <div class="slot-group ${compCls}">
+              ${pairTag}
+              <div class="cal-stage">${calBlocks}</div>
+            </div>
+          </div>
+        </div>
+        ${drawerHtml}
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("schedBody").innerHTML = html;
+  updateToggleAllBtn();
+}
+
+// Populate timezone dropdown
+const tzSelect = document.getElementById("tzSelect");
+TZ_CHOICES.forEach(([val, label]) => {
+  const opt = document.createElement("option");
+  opt.value = val;
+  opt.textContent = val === "auto" ? `Local (${browserTz})` : label;
+  if (val === selectedTz) opt.selected = true;
+  tzSelect.appendChild(opt);
+});
+tzSelect.addEventListener("change", () => {
+  selectedTz = tzSelect.value;
+  localStorage.setItem("ec26-tz", selectedTz);
+  render();
+});
+
+// Theme toggle
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  themeBtn.textContent = theme === "light" ? "☾ Dark" : "☀ Light";
+  localStorage.setItem("ec26-theme", theme);
+}
+const savedTheme = localStorage.getItem("ec26-theme") || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+applyTheme(savedTheme);
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  applyTheme(next);
+});
+
+// Day tab switching (in-page on index.html, direct link on saturday.html/sunday.html)
+document.querySelectorAll("#dayTabs .seg-btn").forEach(btn => {
+  btn.addEventListener("click", (e) => {
+    if (!LOCKED_DAY) {
+      e.preventDefault();
+      currentDay = btn.dataset.day;
+      render();
+    }
+  });
+});
+
+document.getElementById("schedBody").addEventListener("click", (e) => {
+  const focusBtn = e.target.closest("[data-focus-talk]");
+  if (focusBtn) {
+    e.stopPropagation();
+    const wrap = focusBtn.closest(".band-wrapper");
+    rowMode.set(wrap.dataset.rowKey, focusBtn.dataset.focusTalk);
+    render();
+    return;
+  }
+
+  const collapseBtn = e.target.closest(".row-close-btn");
+  if (collapseBtn) {
+    e.stopPropagation();
+    const wrap = collapseBtn.closest(".band-wrapper");
+    expandedRows.delete(wrap.dataset.rowKey);
+    render();
+    return;
+  }
+
+  const copyBtn = e.target.closest(".copy-btn");
+  if (copyBtn) {
+    e.stopPropagation();
+    const txt = copyBtn.dataset.copy;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => {
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => copyBtn.textContent = "Copy", 1200);
+      });
+    }
+    return;
+  }
+
+  const block = e.target.closest(".cal-block");
+  if (!block) return;
+  const wrap = block.closest(".band-wrapper");
+  const key = wrap.dataset.rowKey;
+  const clickedTalkId = block.dataset.talkId;
+  const curMode = rowMode.get(key) || "split";
+
+  if (!expandedRows.has(key)) {
+    expandedRows.add(key);
+    rowMode.set(key, "split");
+  } else if (curMode === `talk:${clickedTalkId}`) {
+    expandedRows.delete(key);
+  } else if (curMode.startsWith("talk:")) {
+    rowMode.set(key, `talk:${clickedTalkId}`);
+  } else {
+    expandedRows.delete(key);
+  }
+  render();
+});
+
+document.getElementById("schedBody").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    const block = e.target.closest(".cal-block");
+    if (block) {
+      e.preventDefault();
+      block.click();
+    }
+  }
+});
+
+document.getElementById("toggleAllBtn").addEventListener("click", () => {
+  const keys = visibleSlotKeys();
+  const allOpen = keys.every(k => expandedRows.has(k));
+  if (allOpen) keys.forEach(k => expandedRows.delete(k));
+  else keys.forEach(k => expandedRows.add(k));
+  render();
+});
+
+document.querySelectorAll("#filterTabs .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#filterTabs .seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
