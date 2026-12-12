@@ -325,6 +325,88 @@
     z-index: 0;
   }
 
+  /* Live current-time indicator on the left hour gutter + horizontal line */
+  .now-pill {
+    position: absolute;
+    right: 3px;
+    transform: translateY(-50%);
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--danger);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 999px;
+    box-shadow: 0 0 0 2px var(--card);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .now-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    animation: nowPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes nowPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .now-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--danger);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--danger) 65%, transparent);
+    pointer-events: none;
+    z-index: 9;
+  }
+  .now-line::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--danger);
+  }
+
+  .cal-block.is-past {
+    opacity: 0.58;
+  }
+  .cal-block.is-past.st-skip {
+    opacity: 0.28;
+  }
+  .cal-block.is-past:hover, .cal-block.is-past.active-block {
+    opacity: 1;
+  }
+  .cal-block.is-now {
+    box-shadow: 0 0 0 1.5px var(--danger);
+    z-index: 3;
+  }
+  .live-now-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-sans);
+    font-size: 8.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #fff;
+    background: var(--danger);
+    padding: 0 5px;
+    line-height: 13px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
   .band-content {
     position: relative;
     padding-left: 8px;
@@ -978,6 +1060,7 @@
         <button class="seg-btn" data-filter="solo">No Overlap</button>
         <button class="seg-btn" data-filter="breaks">Breaks</button>
       </div>
+      <button class="action-btn" id="jumpNowBtn" style="display:none;border-color:var(--danger);color:var(--danger);">● Now</button>
       <button class="action-btn" id="toggleAllBtn">Expand All</button>
     </div>
   </div>
@@ -1210,9 +1293,16 @@ function renderQuickPickPills(t, st) {
   ).join("");
 }
 
-function renderCalBlock(t, blockStartMs, isActive, st) {
+function renderCalBlock(t, blockStartMs, isActive, st, nowMs) {
   const cls = t.track === "General" ? "gen" : "dev";
-  const offsetMin = (Date.parse(t.startIso) - blockStartMs) / 60000;
+  const tStartMs = Date.parse(t.startIso);
+  const tEndMs = Date.parse(t.endIso);
+  const isPast = nowMs >= tEndMs;
+  const isNow = nowMs >= tStartMs && nowMs < tEndMs;
+  const timeCls = isNow ? "is-now" : (isPast ? "is-past" : "");
+  const liveTag = isNow ? `<span class="live-now-tag">Now</span>` : "";
+
+  const offsetMin = (tStartMs - blockStartMs) / 60000;
   const top = Math.round(offsetMin * PX_PER_MIN) + 2;
   const h = Math.max(20, Math.round(t.dur * PX_PER_MIN) - 4);
   const isTiny = h < 32;
@@ -1227,13 +1317,14 @@ function renderCalBlock(t, blockStartMs, isActive, st) {
 
   if (isTiny) {
     return `
-      <div class="cal-block ${cls} tiny ${pickCls} ${roleCls} ${isActive ? "active-block" : ""}"
+      <div class="cal-block ${cls} tiny ${pickCls} ${roleCls} ${timeCls} ${isActive ? "active-block" : ""}"
            style="top:${top}px;height:${h}px;"
            data-talk-id="${t.id}"
            role="button"
            tabindex="0"
            title="${startStr}–${endStr} · ${esc(t.title)} (${esc(t.speaker)})">
         <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted-foreground);white-space:nowrap;">${startStr}</span>
+        ${liveTag}
         <div class="cal-title">${esc(t.title)}</div>
         <span class="cal-meta-right">${qpHtml}</span>
       </div>
@@ -1241,14 +1332,14 @@ function renderCalBlock(t, blockStartMs, isActive, st) {
   }
 
   return `
-    <div class="cal-block ${cls} ${isCompact ? "compact" : ""} ${pickCls} ${roleCls} ${isActive ? "active-block" : ""}"
+    <div class="cal-block ${cls} ${isCompact ? "compact" : ""} ${pickCls} ${roleCls} ${timeCls} ${isActive ? "active-block" : ""}"
          style="top:${top}px;height:${h}px;"
          data-talk-id="${t.id}"
          role="button"
          tabindex="0"
          title="${startStr}–${endStr} · ${esc(t.title)} (${esc(t.speaker)})">
       <div class="cal-meta">
-        <span>${startStr}–${endStr} · ${t.dur}m</span>
+        <span style="display:inline-flex;align-items:center;gap:5px;">${startStr}–${endStr} · ${t.dur}m ${liveTag}</span>
         <span class="cal-meta-right">
           ${qpHtml}
           <span>${isActive ? "▾" : "▸"}</span>
@@ -1498,14 +1589,30 @@ function render() {
     return;
   }
 
+  const nowMs = Date.now();
+  let hasNowLine = false;
+
   const html = filtered.map((b, idx) => {
     const bandDur = b.e - b.s;
     const bandH = Math.max(b.type === "break" ? (b.major ? 96 : 14) : 26, Math.round(bandDur * PX_PER_MIN));
     const stStr = fmtTime(b.startIso);
     const enStr = fmtTime(b.endIso);
+    const bStartMs = Date.parse(b.startIso);
+    const bEndMs = Date.parse(b.endIso);
     const { ticks, lines } = currentFilter === "all"
       ? hourMarksForBand(b.startIso, b.endIso, idx === 0)
       : { ticks: `<div class="hour-tick" style="top:12px">${stStr}</div>`, lines: "" };
+
+    let nowTickHtml = "";
+    let nowLineHtml = "";
+    if (nowMs >= bStartMs && nowMs < bEndMs) {
+      hasNowLine = true;
+      const frac = (nowMs - bStartMs) / Math.max(1, bEndMs - bStartMs);
+      const nowTop = Math.round(frac * bandH);
+      const nowLabel = fmtTime(new Date(nowMs).toISOString());
+      nowTickHtml = `<div class="now-pill" id="nowIndicator" style="top:${nowTop}px"><span class="now-dot"></span>${nowLabel}</div>`;
+      nowLineHtml = `<div class="now-line" style="top:${nowTop}px"></div>`;
+    }
 
     if (b.type === "break") {
       const inner = b.major
@@ -1519,8 +1626,8 @@ function render() {
       return `
         <div class="band-wrapper">
           <div class="band break-band" style="height:${bandH}px;">
-            <div class="band-gutter">${ticks}</div>
-            <div class="band-content">${lines}${inner}</div>
+            <div class="band-gutter">${ticks}${nowTickHtml}</div>
+            <div class="band-content">${lines}${nowLineHtml}${inner}</div>
           </div>
         </div>
       `;
@@ -1553,7 +1660,7 @@ function render() {
     const blockStartMs = Date.parse(b.startIso);
     const calBlocks = allTalks.map(t => {
       const active = isExp && (!focusedTalkId || focusedTalkId === t.id);
-      return renderCalBlock(t, blockStartMs, active, info[t.id]);
+      return renderCalBlock(t, blockStartMs, active, info[t.id], nowMs);
     }).join("");
 
     let drawerHtml = "";
@@ -1596,9 +1703,10 @@ function render() {
     return `
       <div class="band-wrapper ${isExp ? "has-drawer" : ""}" data-row-key="${rowKey}">
         <div class="band slot-band" style="height:${bandH}px;">
-          <div class="band-gutter">${ticks}</div>
+          <div class="band-gutter">${ticks}${nowTickHtml}</div>
           <div class="band-content">
             ${lines}
+            ${nowLineHtml}
             <div class="slot-group ${compCls} ${conflictCls}">
               ${pairTag}
               <div class="cal-stage">${calBlocks}</div>
@@ -1611,6 +1719,8 @@ function render() {
   }).join("");
 
   document.getElementById("schedBody").innerHTML = html;
+  const jumpBtn = document.getElementById("jumpNowBtn");
+  if (jumpBtn) jumpBtn.style.display = hasNowLine ? "" : "none";
   updateToggleAllBtn();
 }
 
@@ -1904,6 +2014,16 @@ document.addEventListener("keydown", (e) => {
 });
 window.addEventListener("scroll", closePickPopover, { passive: true });
 window.addEventListener("resize", closePickPopover);
+
+document.getElementById("jumpNowBtn").addEventListener("click", () => {
+  const el = document.getElementById("nowIndicator");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+// Keep current-time indicator fresh every 30s without disturbing open drawers
+setInterval(() => {
+  if (pickPopover.classList.contains("hidden")) render();
+}, 30000);
 
 render();
 </script>
