@@ -754,7 +754,9 @@
   .pop-opt.opt-interested { color: var(--chart-1); }
   .pop-opt.opt-soso { color: var(--warning); }
   .pop-opt.opt-skip { color: var(--muted-foreground); }
-  .pop-divider { height: 1px; background: var(--border); margin: 2px 4px; }
+  .pop-divider { height: 1px; background: var(--border); margin: 3px 4px; }
+  .pop-label { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground); padding: 2px 8px 1px; }
+  .pick-sep { width: 1px; height: 18px; background: var(--border); margin: 0 3px; }
   .pick-btn.active-watch { background: var(--success); color: var(--primary-foreground); border-color: var(--success); font-weight: 600; }
   .pick-btn.active-interested { background: color-mix(in srgb, var(--chart-1) 22%, var(--secondary)); color: var(--chart-1); border-color: var(--chart-1); font-weight: 600; }
   .pick-btn.active-soso { background: color-mix(in srgb, var(--warning) 22%, var(--secondary)); color: var(--warning); border-color: var(--warning); font-weight: 600; }
@@ -1045,21 +1047,35 @@ const expandedRows = new Set();
 const rowMode = new Map();
 const PX_PER_MIN = 1.9;
 
-// Interest picks: talkId -> "watch" | "interested" | "soso" | "skip"
-// Live priority override when two competing talks are both "watch": rowKey -> talkId (or track "General"/"Development")
-let picks = {};
+// Independent axes:
+// watching: talkId -> true (Going to watch)
+// ratings:  talkId -> "interested" | "soso" | "skip"
+// liveChoices: rowKey -> "General" | "Development"
+let watching = {};
+let ratings = {};
 let liveChoices = {};
 try {
-  picks = JSON.parse(localStorage.getItem("ec26-picks") || "{}");
+  watching = JSON.parse(localStorage.getItem("ec26-watching") || "{}");
+  ratings = JSON.parse(localStorage.getItem("ec26-ratings") || "{}");
   liveChoices = JSON.parse(localStorage.getItem("ec26-live") || "{}");
+  // Migrate any legacy ec26-picks once
+  const legacy = JSON.parse(localStorage.getItem("ec26-picks") || "null");
+  if (legacy && !Object.keys(watching).length && !Object.keys(ratings).length) {
+    Object.entries(legacy).forEach(([tid, val]) => {
+      if (val === "watch") watching[tid] = true;
+      else if (val) ratings[tid] = val;
+    });
+  }
 } catch {
-  picks = {};
+  watching = {};
+  ratings = {};
   liveChoices = {};
 }
 
 function savePicks() {
   try {
-    localStorage.setItem("ec26-picks", JSON.stringify(picks));
+    localStorage.setItem("ec26-watching", JSON.stringify(watching));
+    localStorage.setItem("ec26-ratings", JSON.stringify(ratings));
     localStorage.setItem("ec26-live", JSON.stringify(liveChoices));
   } catch {}
 }
@@ -1107,22 +1123,21 @@ function esc(s) {
 // Evaluate conflict/live/recording status for every talk in a slot block
 function analyzeSlot(b, rowKey) {
   const allTalks = [...b.gen, ...b.dev];
-  const info = {}; // talkId -> { pick, role: "normal"|"live"|"recording"|"conflict", conflictWith: [] }
+  const info = {}; // talkId -> { watch: bool, rating: "interested"|"soso"|"skip"|null, role: "normal"|"live"|"recording"|"conflict", conflictWith: [] }
   allTalks.forEach(t => {
-    info[t.id] = { pick: picks[t.id] || null, role: "normal", conflictWith: [] };
+    info[t.id] = { watch: !!watching[t.id], rating: ratings[t.id] || null, role: "normal", conflictWith: [] };
   });
 
   if (!b.competing) {
     allTalks.forEach(t => {
-      if (info[t.id].pick === "watch") info[t.id].role = "live";
+      if (info[t.id].watch) info[t.id].role = "live";
     });
     return { info, hasUnresolvedConflict: false, hasResolvedConflict: false };
   }
 
-  const genWatches = b.gen.filter(t => picks[t.id] === "watch");
-  const devWatches = b.dev.filter(t => picks[t.id] === "watch");
+  const genWatches = b.gen.filter(t => watching[t.id]);
+  const devWatches = b.dev.filter(t => watching[t.id]);
 
-  // Check overlapping pairs where both are marked "watch"
   let watchConflicts = [];
   genWatches.forEach(g => {
     devWatches.forEach(d => {
@@ -1134,7 +1149,7 @@ function analyzeSlot(b, rowKey) {
     });
   });
 
-  const chosenTrack = liveChoices[rowKey] || null; // "General" | "Development"
+  const chosenTrack = liveChoices[rowKey] || null;
   let hasUnresolvedConflict = false;
   let hasResolvedConflict = false;
 
@@ -1142,29 +1157,28 @@ function analyzeSlot(b, rowKey) {
     if (chosenTrack === "General" || chosenTrack === "Development") {
       hasResolvedConflict = true;
       allTalks.forEach(t => {
-        if (picks[t.id] === "watch") {
+        if (watching[t.id]) {
           info[t.id].role = (t.track === chosenTrack) ? "live" : "recording";
         }
       });
     } else {
       hasUnresolvedConflict = true;
       allTalks.forEach(t => {
-        if (picks[t.id] === "watch") {
+        if (watching[t.id]) {
           info[t.id].role = info[t.id].conflictWith.length ? "conflict" : "live";
         }
       });
     }
   } else {
-    // No Watch-vs-Watch conflict: any Watch is live
     allTalks.forEach(t => {
-      if (picks[t.id] === "watch") info[t.id].role = "live";
+      if (watching[t.id]) info[t.id].role = "live";
     });
   }
 
-  // Also flag "interested" talks that overlap a "live" talk as "recording" (catch later)
+  // Flag non-watched "interested" talks that overlap a "live" talk as "recording"
   const liveTalks = allTalks.filter(t => info[t.id].role === "live");
   allTalks.forEach(t => {
-    if (picks[t.id] === "interested") {
+    if (!info[t.id].watch && info[t.id].rating === "interested") {
       const blocked = liveTalks.some(lt => lt.track !== t.track && lt.s < t.e && t.s < lt.e);
       if (blocked) info[t.id].role = "recording";
     }
@@ -1173,18 +1187,27 @@ function analyzeSlot(b, rowKey) {
   return { info, hasUnresolvedConflict, hasResolvedConflict, chosenTrack };
 }
 
+function ratingGlyph(r) {
+  if (r === "interested") return "☆";
+  if (r === "soso") return "~";
+  if (r === "skip") return "✕";
+  return "";
+}
+
 function quickPickBadge(st) {
-  if (st.pick === "watch") {
-    if (st.role === "conflict") return { cls: "qp-conflict", txt: "⚠ Watch" };
-    if (st.role === "recording") return { cls: "qp-rec", txt: "📼 Rec" };
-    return { cls: "qp-watch", txt: "★ Live" };
+  const g = ratingGlyph(st.rating);
+  const suf = g ? ` · ${g}` : "";
+  if (st.watch) {
+    if (st.role === "conflict") return { cls: "qp-conflict", txt: `⚠ Watch${suf}` };
+    if (st.role === "recording") return { cls: "qp-rec", txt: `📼 Rec${suf}` };
+    return { cls: "qp-watch", txt: `★ Live${suf}` };
   }
-  if (st.pick === "interested") {
+  if (st.rating === "interested") {
     if (st.role === "recording") return { cls: "qp-rec", txt: "📼 Int" };
     return { cls: "qp-interested", txt: "☆ Int" };
   }
-  if (st.pick === "soso") return { cls: "qp-soso", txt: "~ So-so" };
-  if (st.pick === "skip") return { cls: "qp-skip", txt: "✕ Skip" };
+  if (st.rating === "soso") return { cls: "qp-soso", txt: "~ So-so" };
+  if (st.rating === "skip") return { cls: "qp-skip", txt: "✕ Skip" };
   return { cls: "", txt: "+ Pick" };
 }
 
@@ -1199,7 +1222,7 @@ function renderCalBlock(t, blockStartMs, isActive, st) {
   const startStr = fmtTime(t.startIso);
   const endStr = fmtTime(t.endIso);
 
-  const pickCls = st.pick ? `st-${st.pick}` : "";
+  const pickCls = st.watch ? "st-watch" : (st.rating ? `st-${st.rating}` : "");
   const roleCls = st.role === "recording" ? "is-recording" : (st.role === "conflict" ? "is-conflict" : "");
   const qp = quickPickBadge(st);
 
@@ -1242,7 +1265,7 @@ function renderDetailCard(t, isCompeting, isFocused, st, rowKey) {
   const cls = t.track === "General" ? "gen" : "dev";
   const startStr = fmtTime(t.startIso);
   const endStr = fmtTime(t.endIso);
-  const pickCls = st.pick ? `st-${st.pick}` : "";
+  const pickCls = st.watch ? "st-watch" : (st.rating ? `st-${st.rating}` : "");
   const roleCls = st.role === "recording" ? "is-recording" : (st.role === "conflict" ? "is-conflict" : "");
 
   const descBlock = t.descHtml
@@ -1274,35 +1297,36 @@ function renderDetailCard(t, isCompeting, isFocused, st, rowKey) {
 
   const pickBar = `
     <div class="pick-bar" data-talk-id="${t.id}">
-      <button type="button" class="pick-btn ${st.pick === "watch" ? "active-watch" : ""}" data-set-pick="watch">★ Going to watch</button>
-      <button type="button" class="pick-btn ${st.pick === "interested" ? "active-interested" : ""}" data-set-pick="interested">☆ Interested</button>
-      <button type="button" class="pick-btn ${st.pick === "soso" ? "active-soso" : ""}" data-set-pick="soso">~ So-so</button>
-      <button type="button" class="pick-btn ${st.pick === "skip" ? "active-skip" : ""}" data-set-pick="skip">✕ Don't care</button>
+      <button type="button" class="pick-btn ${st.watch ? "active-watch" : ""}" data-toggle-watch="${t.id}">★ Going to watch</button>
+      <span class="pick-sep"></span>
+      <button type="button" class="pick-btn ${st.rating === "interested" ? "active-interested" : ""}" data-set-rating="interested">☆ Interested</button>
+      <button type="button" class="pick-btn ${st.rating === "soso" ? "active-soso" : ""}" data-set-rating="soso">~ So-so</button>
+      <button type="button" class="pick-btn ${st.rating === "skip" ? "active-skip" : ""}" data-set-rating="skip">✕ Don't care</button>
     </div>
   `;
 
   let conflictBanner = "";
-  if (st.pick === "watch" && st.role === "conflict") {
+  if (st.watch && st.role === "conflict") {
     conflictBanner = `
       <div class="conflict-banner unresolved">
         <span>⚠ Competing with another <strong>Watch</strong> talk!</span>
         <button type="button" class="choose-live-btn" data-choose-live="${t.track}" data-row-key="${rowKey}">▶ Watch This Live</button>
       </div>
     `;
-  } else if (st.pick === "watch" && st.role === "live" && st.conflictWith.length > 0) {
+  } else if (st.watch && st.role === "live" && st.conflictWith.length > 0) {
     conflictBanner = `
       <div class="conflict-banner live-choice">
         <span>▶ Chosen to Watch Live (competing Watch talk saved for recording)</span>
       </div>
     `;
-  } else if (st.pick === "watch" && st.role === "recording") {
+  } else if (st.watch && st.role === "recording") {
     conflictBanner = `
       <div class="conflict-banner recording-choice">
         <span>📼 Catch Recording Later (watching ${t.track === "General" ? "Development" : "General"} live)</span>
         <button type="button" class="choose-live-btn secondary" data-choose-live="${t.track}" data-row-key="${rowKey}">Switch to Live</button>
       </div>
     `;
-  } else if (st.pick === "interested" && st.role === "recording") {
+  } else if (!st.watch && st.rating === "interested" && st.role === "recording") {
     conflictBanner = `
       <div class="conflict-banner recording-choice">
         <span>📼 Overlaps a talk you're watching live — good one to catch on recording</span>
@@ -1360,7 +1384,7 @@ function visibleSlotKeys() {
     if (currentFilter === "breaks") return;
     if (currentFilter === "mypicks") {
       const all = [...b.gen, ...b.dev];
-      if (!all.some(t => picks[t.id] === "watch" || picks[t.id] === "interested" || picks[t.id] === "soso")) return;
+      if (!all.some(t => watching[t.id] || ratings[t.id] === "interested" || ratings[t.id] === "soso")) return;
     }
     keys.push(`${currentDay}-${b.start}-${b.end}`);
   });
@@ -1422,14 +1446,15 @@ function render() {
       if (analysis.hasUnresolvedConflict) conflictCnt++;
       [...b.gen, ...b.dev].forEach(t => {
         const st = analysis.info[t.id];
-        if (st.pick === "watch") {
+        if (st.watch) {
           if (st.role === "live") liveCnt++;
           else if (st.role === "recording") recCnt++;
-        } else if (st.pick === "interested") {
-          intCnt++;
-          if (st.role === "recording") recCnt++;
-        } else if (st.pick === "soso") sosoCnt++;
-        else if (st.pick === "skip") skipCnt++;
+        } else if (st.rating === "interested" && st.role === "recording") {
+          recCnt++;
+        }
+        if (st.rating === "interested") intCnt++;
+        else if (st.rating === "soso") sosoCnt++;
+        else if (st.rating === "skip") skipCnt++;
       });
       if (b.competing) {
         compIdx++;
@@ -1463,7 +1488,7 @@ function render() {
     if (currentFilter === "solo") return b.type === "slot" && !b.competing;
     if (currentFilter === "mypicks") {
       if (b.type !== "slot") return false;
-      return [...b.gen, ...b.dev].some(t => picks[t.id] === "watch" || picks[t.id] === "interested" || picks[t.id] === "soso");
+      return [...b.gen, ...b.dev].some(t => watching[t.id] || ratings[t.id] === "interested" || ratings[t.id] === "soso");
     }
     return true;
   });
@@ -1645,7 +1670,8 @@ document.querySelectorAll("#dayTabs .seg-btn").forEach(btn => {
 
 // Reset picks
 document.getElementById("resetPicksBtn").addEventListener("click", () => {
-  picks = {};
+  watching = {};
+  ratings = {};
   liveChoices = {};
   savePicks();
   render();
@@ -1662,16 +1688,28 @@ document.getElementById("schedBody").addEventListener("click", (e) => {
     return;
   }
 
-  // Explicit 4-state pick button inside expanded card
-  const setPickBtn = e.target.closest("[data-set-pick]");
-  if (setPickBtn) {
+  // Independent Watch toggle inside expanded card
+  const toggleWatchBtn = e.target.closest("[data-toggle-watch]");
+  if (toggleWatchBtn) {
     e.stopPropagation();
-    const tid = setPickBtn.closest(".pick-bar").dataset.talkId;
-    const val = setPickBtn.dataset.setPick;
-    if (picks[tid] === val) delete picks[tid];
-    else picks[tid] = val;
-    const wrap = setPickBtn.closest(".band-wrapper");
-    if (wrap && picks[tid] !== "watch") delete liveChoices[wrap.dataset.rowKey];
+    const tid = toggleWatchBtn.dataset.toggleWatch;
+    if (watching[tid]) delete watching[tid];
+    else watching[tid] = true;
+    const wrap = toggleWatchBtn.closest(".band-wrapper");
+    if (wrap && !watching[tid]) delete liveChoices[wrap.dataset.rowKey];
+    savePicks();
+    render();
+    return;
+  }
+
+  // Independent Interest rating button inside expanded card
+  const setRatingBtn = e.target.closest("[data-set-rating]");
+  if (setRatingBtn) {
+    e.stopPropagation();
+    const tid = setRatingBtn.closest(".pick-bar").dataset.talkId;
+    const val = setRatingBtn.dataset.setRating;
+    if (ratings[tid] === val) delete ratings[tid];
+    else ratings[tid] = val;
     savePicks();
     render();
     return;
@@ -1774,34 +1812,46 @@ function closePickPopover() {
   popoverTarget = null;
 }
 
+function renderPopoverContent(talkId) {
+  const isWatching = !!watching[talkId];
+  const curRating = ratings[talkId] || null;
+  const ratingOpts = [
+    ["interested", "☆ Interested", "opt-interested"],
+    ["soso", "~ So-so", "opt-soso"],
+    ["skip", "✕ Don't care", "opt-skip"],
+  ];
+  let html = `
+    <div class="pop-label">Plan</div>
+    <button type="button" class="pop-opt opt-watch ${isWatching ? "is-current" : ""}" data-pop-action="toggle-watch">
+      <span>★ Going to watch</span><span>${isWatching ? "✓" : ""}</span>
+    </button>
+    <div class="pop-divider"></div>
+    <div class="pop-label">Interest</div>
+  `;
+  html += ratingOpts.map(([val, label, cls]) =>
+    `<button type="button" class="pop-opt ${cls} ${curRating === val ? "is-current" : ""}" data-pop-action="rating:${val}">
+       <span>${label}</span><span>${curRating === val ? "✓" : ""}</span>
+     </button>`
+  ).join("");
+  if (isWatching || curRating) {
+    html += `<div class="pop-divider"></div>
+      <button type="button" class="pop-opt opt-skip" data-pop-action="clear">Clear both</button>`;
+  }
+  pickPopover.innerHTML = html;
+}
+
 function openPickPopover(anchorBtn, talkId, rowKey) {
   if (popoverTarget && popoverTarget.talkId === talkId && !pickPopover.classList.contains("hidden")) {
     closePickPopover();
     return;
   }
   popoverTarget = { talkId, rowKey };
-  const cur = picks[talkId] || null;
-  const opts = [
-    ["watch", "★ Going to watch", "opt-watch"],
-    ["interested", "☆ Interested", "opt-interested"],
-    ["soso", "~ So-so", "opt-soso"],
-    ["skip", "✕ Don't care", "opt-skip"],
-  ];
-  let html = opts.map(([val, label, cls]) =>
-    `<button type="button" class="pop-opt ${cls} ${cur === val ? "is-current" : ""}" data-pop-val="${val}">
-       <span>${label}</span>${cur === val ? "<span>✓</span>" : ""}
-     </button>`
-  ).join("");
-  if (cur) {
-    html += `<div class="pop-divider"></div>
-      <button type="button" class="pop-opt opt-skip" data-pop-val="">Clear selection</button>`;
-  }
-  pickPopover.innerHTML = html;
+  renderPopoverContent(talkId);
   pickPopover.classList.remove("hidden");
 
   const r = anchorBtn.getBoundingClientRect();
-  const pw = pickPopover.offsetWidth || 172;
-  const ph = pickPopover.offsetHeight || 160;
+  const pw = pickPopover.offsetWidth || 180;
+  const ph = pickPopover.offsetHeight || 210;
   let left = r.right - pw;
   if (left < 8) left = 8;
   if (left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8;
@@ -1812,17 +1862,37 @@ function openPickPopover(anchorBtn, talkId, rowKey) {
 }
 
 pickPopover.addEventListener("click", (e) => {
-  const opt = e.target.closest("[data-pop-val]");
+  const opt = e.target.closest("[data-pop-action]");
   if (!opt || !popoverTarget) return;
   e.stopPropagation();
   const { talkId, rowKey } = popoverTarget;
-  const val = opt.dataset.popVal;
-  if (val) picks[talkId] = val;
-  else delete picks[talkId];
-  if (rowKey && val !== "watch") delete liveChoices[rowKey];
-  savePicks();
-  closePickPopover();
-  render();
+  const act = opt.dataset.popAction;
+  if (act === "toggle-watch") {
+    if (watching[talkId]) delete watching[talkId];
+    else watching[talkId] = true;
+    if (rowKey && !watching[talkId]) delete liveChoices[rowKey];
+    savePicks();
+    render();
+    renderPopoverContent(talkId); // keep popover open so you can also pick Interest in one go!
+    return;
+  }
+  if (act.startsWith("rating:")) {
+    const val = act.slice(7);
+    if (ratings[talkId] === val) delete ratings[talkId];
+    else ratings[talkId] = val;
+    savePicks();
+    render();
+    renderPopoverContent(talkId);
+    return;
+  }
+  if (act === "clear") {
+    delete watching[talkId];
+    delete ratings[talkId];
+    if (rowKey) delete liveChoices[rowKey];
+    savePicks();
+    closePickPopover();
+    render();
+  }
 });
 
 document.addEventListener("click", (e) => {
