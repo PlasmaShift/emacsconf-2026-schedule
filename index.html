@@ -507,7 +507,7 @@
     border: 1px solid var(--border);
     border-left-width: 3px;
     background: var(--background);
-    padding: 4px 8px;
+    padding: 3px 8px;
     overflow: hidden;
     cursor: pointer;
     z-index: 2;
@@ -1251,7 +1251,7 @@ let currentDay = LOCKED_DAY || (paramDay === "sun" || paramDay === "2026-12-13" 
 let currentFilter = "all";
 const expandedRows = new Set();
 const rowMode = new Map();
-const PX_PER_MIN = 2.5;
+const PX_PER_MIN = 2.8;
 
 // Independent axes:
 // watching: talkId -> true (Going to watch)
@@ -1478,10 +1478,10 @@ function renderCalBlock(t, blockStartMs, isActive, st, nowMs) {
 
   const offsetMin = (tStartMs - blockStartMs) / 60000;
   const top = Math.round(offsetMin * PX_PER_MIN) + 2;
-  const h = Math.max(24, Math.round(t.dur * PX_PER_MIN) - 4);
-  const isTiny = h < 34;
-  const isCompact = !isTiny && h < 54;
-  const showSpeaker = h >= 56;
+  const h = Math.max(26, Math.round(t.dur * PX_PER_MIN) - 4);
+  const isTiny = h < 42;
+  const isCompact = !isTiny && h < 60;
+  const showSpeaker = h >= 62;
   const startStr = fmtTime(t.startIso);
   const endStr = fmtTime(t.endIso);
 
@@ -1809,7 +1809,7 @@ function render() {
 
   const html = filtered.map((b, idx) => {
     const bandDur = b.e - b.s;
-    const bandH = Math.max(b.type === "break" ? (b.major ? 120 : 18) : 30, Math.round(bandDur * PX_PER_MIN));
+    const bandH = Math.max(b.type === "break" ? (b.major ? 132 : 20) : 32, Math.round(bandDur * PX_PER_MIN));
     const stStr = fmtTime(b.startIso);
     const enStr = fmtTime(b.endIso);
     const bStartMs = Date.parse(b.startIso);
