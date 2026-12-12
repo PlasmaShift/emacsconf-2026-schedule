@@ -56,10 +56,14 @@
   }
 
   .page {
-    max-width: 960px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 18px 16px 40px;
+    padding: 18px 20px 40px;
+    transition: max-width 0.15s ease;
   }
+  :root[data-width="compact"] .page { max-width: 960px; }
+  :root[data-width="wide"] .page { max-width: 1440px; }
+  :root[data-width="full"] .page { max-width: 100%; padding: 18px 24px 40px; }
 
   .wrap {
     display: flex;
@@ -733,6 +737,11 @@
       </div>
     </div>
     <div class="header-tools">
+      <div class="seg-group" id="widthTabs" title="Page width">
+        <button class="seg-btn" data-width="compact">Compact</button>
+        <button class="seg-btn active" data-width="wide">Wide</button>
+        <button class="seg-btn" data-width="full">Full</button>
+      </div>
       <select class="tz-select" id="tzSelect" aria-label="Timezone"></select>
       <button class="icon-btn" id="themeBtn" title="Toggle light/dark theme">☀ Light</button>
     </div>
@@ -1159,6 +1168,19 @@ applyTheme(savedTheme);
 themeBtn.addEventListener("click", () => {
   const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
   applyTheme(next);
+});
+
+// Width toggle (Compact 960px / Wide 1440px / Full 100%)
+function applyWidth(w) {
+  document.documentElement.setAttribute("data-width", w);
+  document.querySelectorAll("#widthTabs .seg-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.width === w);
+  });
+  localStorage.setItem("ec26-width", w);
+}
+applyWidth(localStorage.getItem("ec26-width") || "wide");
+document.querySelectorAll("#widthTabs .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => applyWidth(btn.dataset.width));
 });
 
 // Day tab switching (in-page on index.html, direct link on saturday.html/sunday.html)
