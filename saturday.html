@@ -1187,28 +1187,27 @@ function analyzeSlot(b, rowKey) {
   return { info, hasUnresolvedConflict, hasResolvedConflict, chosenTrack };
 }
 
-function ratingGlyph(r) {
-  if (r === "interested") return "☆";
-  if (r === "soso") return "~";
-  if (r === "skip") return "✕";
-  return "";
-}
-
-function quickPickBadge(st) {
-  const g = ratingGlyph(st.rating);
-  const suf = g ? ` · ${g}` : "";
+function renderQuickPickPills(t, st) {
+  const pills = [];
   if (st.watch) {
-    if (st.role === "conflict") return { cls: "qp-conflict", txt: `⚠ Watch${suf}` };
-    if (st.role === "recording") return { cls: "qp-rec", txt: `📼 Rec${suf}` };
-    return { cls: "qp-watch", txt: `★ Live${suf}` };
+    if (st.role === "conflict") pills.push({ cls: "qp-conflict", txt: "⚠ Watch" });
+    else if (st.role === "recording") pills.push({ cls: "qp-rec", txt: "📼 Rec" });
+    else pills.push({ cls: "qp-watch", txt: "★ Live" });
   }
   if (st.rating === "interested") {
-    if (st.role === "recording") return { cls: "qp-rec", txt: "📼 Int" };
-    return { cls: "qp-interested", txt: "☆ Int" };
+    const recPrefix = (!st.watch && st.role === "recording") ? "📼 " : "☆ ";
+    pills.push({ cls: "qp-interested", txt: `${recPrefix}Interested` });
+  } else if (st.rating === "soso") {
+    pills.push({ cls: "qp-soso", txt: "~ So-so" });
+  } else if (st.rating === "skip") {
+    pills.push({ cls: "qp-skip", txt: "✕ Don't care" });
   }
-  if (st.rating === "soso") return { cls: "qp-soso", txt: "~ So-so" };
-  if (st.rating === "skip") return { cls: "qp-skip", txt: "✕ Skip" };
-  return { cls: "", txt: "+ Pick" };
+  if (!pills.length) {
+    pills.push({ cls: "", txt: "+ Pick" });
+  }
+  return pills.map(p =>
+    `<button type="button" class="quick-pick ${p.cls}" data-cycle-pick="${t.id}" title="Choose Watch / Interested / So-so / Don't care">${p.txt}</button>`
+  ).join("");
 }
 
 function renderCalBlock(t, blockStartMs, isActive, st) {
@@ -1224,7 +1223,7 @@ function renderCalBlock(t, blockStartMs, isActive, st) {
 
   const pickCls = st.watch ? "st-watch" : (st.rating ? `st-${st.rating}` : "");
   const roleCls = st.role === "recording" ? "is-recording" : (st.role === "conflict" ? "is-conflict" : "");
-  const qp = quickPickBadge(st);
+  const qpHtml = renderQuickPickPills(t, st);
 
   if (isTiny) {
     return `
@@ -1236,7 +1235,7 @@ function renderCalBlock(t, blockStartMs, isActive, st) {
            title="${startStr}–${endStr} · ${esc(t.title)} (${esc(t.speaker)})">
         <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted-foreground);white-space:nowrap;">${startStr}</span>
         <div class="cal-title">${esc(t.title)}</div>
-        <button type="button" class="quick-pick ${qp.cls}" data-cycle-pick="${t.id}" title="Choose Watch / Interested / So-so / Don't care">${qp.txt}</button>
+        <span class="cal-meta-right">${qpHtml}</span>
       </div>
     `;
   }
@@ -1251,7 +1250,7 @@ function renderCalBlock(t, blockStartMs, isActive, st) {
       <div class="cal-meta">
         <span>${startStr}–${endStr} · ${t.dur}m</span>
         <span class="cal-meta-right">
-          <button type="button" class="quick-pick ${qp.cls}" data-cycle-pick="${t.id}" title="Choose Watch / Interested / So-so / Don't care">${qp.txt}</button>
+          ${qpHtml}
           <span>${isActive ? "▾" : "▸"}</span>
         </span>
       </div>
