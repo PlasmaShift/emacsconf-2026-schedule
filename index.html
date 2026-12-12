@@ -21,6 +21,7 @@
     --chart-4: #bc8cff;
     --warning: #e3a02c;
     --success: #3fb950;
+    --danger: #f85149;
     --radius: 8px;
     --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -42,6 +43,7 @@
     --chart-4: #8250df;
     --warning: #bf8700;
     --success: #1a7f37;
+    --danger: #cf222e;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -81,22 +83,9 @@
     padding-bottom: 10px;
     border-bottom: 1px solid var(--border);
   }
-  .site-title {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--foreground);
-  }
-  .site-sub {
-    font-size: 12px;
-    color: var(--muted-foreground);
-    margin-top: 2px;
-  }
-  .site-sub a {
-    color: var(--primary);
-    text-decoration: none;
-  }
+  .site-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--foreground); }
+  .site-sub { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
+  .site-sub a { color: var(--primary); text-decoration: none; }
   .site-sub a:hover { text-decoration: underline; }
 
   .header-tools {
@@ -207,6 +196,44 @@
   .stat-val { font-size: 15px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
   .stat-sub { font-size: 11px; color: var(--muted-foreground); margin-top: 1px; }
 
+  /* My Watch Plan summary bar (appears when user marks any talks) */
+  .plan-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .plan-bar.hidden { display: none; }
+  .plan-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .plan-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+  }
+  .plan-pill.p-watch { color: var(--success); border-color: color-mix(in srgb, var(--success) 60%, var(--border)); background: color-mix(in srgb, var(--success) 12%, var(--secondary)); }
+  .plan-pill.p-rec { color: var(--chart-2); border-color: color-mix(in srgb, var(--chart-2) 60%, var(--border)); background: color-mix(in srgb, var(--chart-2) 12%, var(--secondary)); }
+  .plan-pill.p-conflict { color: var(--danger); border-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--secondary)); }
+  .plan-pill.p-int { color: var(--chart-1); border-color: color-mix(in srgb, var(--chart-1) 50%, var(--border)); }
+  .plan-pill.p-soso { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 50%, var(--border)); }
+  .plan-pill.p-skip { color: var(--muted-foreground); }
+
   /* Legend */
   .legend {
     display: flex;
@@ -261,10 +288,7 @@
     padding: 8px 10px 10px 0;
   }
 
-  .band-wrapper {
-    display: flex;
-    flex-direction: column;
-  }
+  .band-wrapper { display: flex; flex-direction: column; }
 
   .band {
     display: grid;
@@ -315,6 +339,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     padding: 0 12px;
     border-radius: calc(var(--radius) - 2px);
     margin: 2px 0;
@@ -325,6 +350,11 @@
     color: var(--success);
     font-weight: 600;
     font-size: 12px;
+  }
+  .break-band-inner.major a {
+    color: var(--success);
+    text-decoration: underline;
+    font-weight: 500;
   }
   .break-band-inner.minor {
     background: color-mix(in srgb, var(--success) 6%, transparent);
@@ -352,6 +382,11 @@
     border: 1px solid color-mix(in srgb, var(--chart-4) 70%, var(--border));
     box-shadow: inset 3px 0 0 var(--chart-4);
   }
+  .slot-group.has-conflict {
+    border-color: var(--danger) !important;
+    box-shadow: inset 3px 0 0 var(--danger) !important;
+    background: color-mix(in srgb, var(--danger) 10%, transparent) !important;
+  }
   .band-wrapper.has-drawer .slot-group {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
@@ -366,14 +401,16 @@
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.03em;
-    padding: 0 6px;
-    line-height: 14px;
+    padding: 0 7px;
+    line-height: 15px;
     border-radius: 999px;
     white-space: nowrap;
     pointer-events: none;
   }
   .comp-a .pair-tag { background: var(--card); color: var(--warning); border: 1px solid var(--warning); }
   .comp-b .pair-tag { background: var(--card); color: var(--chart-4); border: 1px solid var(--chart-4); }
+  .has-conflict .pair-tag { background: var(--danger); color: #fff; border: 1px solid var(--danger); }
+  .pair-tag.resolved-tag { background: var(--card); color: var(--success); border: 1px solid var(--success); }
 
   .cal-stage {
     position: relative;
@@ -381,6 +418,7 @@
     width: 100%;
   }
 
+  /* Calendar talk blocks + interest state styling */
   .cal-block {
     position: absolute;
     border-radius: calc(var(--radius) - 3px);
@@ -394,7 +432,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    transition: border-color 0.12s, box-shadow 0.12s;
+    transition: border-color 0.12s, box-shadow 0.12s, opacity 0.15s, background 0.15s;
   }
   .cal-block.gen { left: 6px; width: calc(50% - 10px); border-left-color: var(--chart-1); }
   .cal-block.dev { left: calc(50% + 4px); width: calc(50% - 10px); border-left-color: var(--chart-2); }
@@ -405,8 +443,46 @@
   .comp-b .cal-block.gen { border-left-color: var(--chart-1); }
   .comp-b .cal-block.dev { border-left-color: var(--chart-2); }
 
+  /* User pick visual states on calendar blocks */
+  .cal-block.st-watch {
+    background: color-mix(in srgb, var(--success) 18%, var(--background));
+    border-color: var(--success) !important;
+    border-left-width: 4px;
+    border-left-color: var(--success) !important;
+  }
+  .cal-block.st-watch.is-recording {
+    background: color-mix(in srgb, var(--chart-2) 13%, var(--background));
+    border-style: dashed;
+    border-color: var(--chart-2) !important;
+    border-left-style: solid;
+    border-left-color: var(--chart-2) !important;
+  }
+  .cal-block.st-watch.is-conflict {
+    background: color-mix(in srgb, var(--danger) 16%, var(--background));
+    border-color: var(--danger) !important;
+    border-left-color: var(--danger) !important;
+  }
+  .cal-block.st-interested {
+    background: color-mix(in srgb, var(--chart-1) 12%, var(--background));
+    border-color: color-mix(in srgb, var(--chart-1) 75%, var(--border)) !important;
+  }
+  .cal-block.st-interested.is-recording {
+    border-style: dashed;
+  }
+  .cal-block.st-soso {
+    background: color-mix(in srgb, var(--warning) 10%, var(--background));
+  }
+  .cal-block.st-skip {
+    opacity: 0.34;
+    filter: grayscale(0.5);
+  }
+  .cal-block.st-skip .cal-title {
+    text-decoration: line-through;
+  }
+
   .cal-block:hover, .cal-block.active-block {
     box-shadow: 0 0 0 1.5px var(--primary);
+    opacity: 1;
     z-index: 4;
   }
 
@@ -421,6 +497,35 @@
     line-height: 1.25;
     white-space: nowrap;
   }
+  .cal-meta-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Quick cycle pick button on calendar block */
+  .quick-pick {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    font-family: var(--font-sans);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 0 5px;
+    line-height: 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .quick-pick:hover { border-color: var(--primary); color: var(--foreground); }
+  .quick-pick.qp-watch { background: var(--success); color: var(--primary-foreground); border-color: var(--success); }
+  .quick-pick.qp-rec { background: var(--chart-2); color: var(--primary-foreground); border-color: var(--chart-2); }
+  .quick-pick.qp-conflict { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .quick-pick.qp-interested { background: color-mix(in srgb, var(--chart-1) 25%, var(--secondary)); color: var(--chart-1); border-color: var(--chart-1); }
+  .quick-pick.qp-soso { background: color-mix(in srgb, var(--warning) 20%, var(--secondary)); color: var(--warning); border-color: var(--warning); }
+  .quick-pick.qp-skip { background: var(--secondary); color: var(--muted-foreground); }
+
   .cal-title {
     font-size: 11px;
     font-weight: 600;
@@ -439,7 +544,7 @@
     gap: 6px;
     padding: 0 7px;
   }
-  .cal-block.tiny .cal-title { -webkit-line-clamp: 1; font-size: 10.5px; }
+  .cal-block.tiny .cal-title { -webkit-line-clamp: 1; font-size: 10.5px; flex: 1; min-width: 0; }
   .cal-block.tiny .cal-speaker { display: none; }
   .cal-speaker {
     font-size: 10px;
@@ -450,10 +555,7 @@
   }
 
   /* ================= EXPANDED DRAWER DIRECTLY BELOW ================= */
-  .drawer-row {
-    display: grid;
-    grid-template-columns: 58px minmax(0, 1fr);
-  }
+  .drawer-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); }
   .drawer-gutter { border-right: 1px solid var(--border); }
   .drawer-wrap { padding-left: 8px; margin-bottom: 6px; min-width: 0; }
 
@@ -477,6 +579,11 @@
     box-shadow: inset 3px 0 0 var(--chart-4);
     background: color-mix(in srgb, var(--chart-4) 7%, var(--card));
   }
+  .drawer-box.has-conflict {
+    border-color: var(--danger);
+    box-shadow: inset 3px 0 0 var(--danger);
+    background: color-mix(in srgb, var(--danger) 6%, var(--card));
+  }
 
   .drawer-bar {
     display: flex;
@@ -495,12 +602,9 @@
     font-size: 11px;
     font-weight: 600;
     color: var(--foreground);
+    flex-wrap: wrap;
   }
-  .drawer-bar-right {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .drawer-bar-right { display: inline-flex; align-items: center; gap: 6px; }
 
   .badge {
     display: inline-flex;
@@ -513,16 +617,10 @@
     border-radius: 999px;
     white-space: nowrap;
   }
-  .badge-a {
-    background: color-mix(in srgb, var(--warning) 16%, var(--secondary));
-    color: var(--warning);
-    border: 1px solid var(--warning);
-  }
-  .badge-b {
-    background: color-mix(in srgb, var(--chart-4) 16%, var(--secondary));
-    color: var(--chart-4);
-    border: 1px solid var(--chart-4);
-  }
+  .badge-a { background: color-mix(in srgb, var(--warning) 16%, var(--secondary)); color: var(--warning); border: 1px solid var(--warning); }
+  .badge-b { background: color-mix(in srgb, var(--chart-4) 16%, var(--secondary)); color: var(--chart-4); border: 1px solid var(--chart-4); }
+  .badge-conflict { background: var(--danger); color: #fff; border: 1px solid var(--danger); }
+  .badge-resolved { background: color-mix(in srgb, var(--success) 16%, var(--secondary)); color: var(--success); border: 1px solid var(--success); }
   .badge-solo { background: var(--secondary); color: var(--muted-foreground); }
 
   .row-close-btn {
@@ -560,6 +658,10 @@
   }
   .detail-card.gen { border-left-color: var(--chart-1); }
   .detail-card.dev { border-left-color: var(--chart-2); }
+  .detail-card.st-watch { border-color: color-mix(in srgb, var(--success) 65%, var(--border)); }
+  .detail-card.st-watch.is-recording { border-style: dashed; border-color: var(--chart-2); border-left-style: solid; }
+  .detail-card.st-watch.is-conflict { border-color: var(--danger); }
+  .detail-card.st-skip { opacity: 0.65; }
 
   .detail-head {
     display: flex;
@@ -587,6 +689,81 @@
     border-radius: 999px;
     background: var(--secondary);
     color: var(--foreground);
+  }
+
+  /* Interest picker bar inside detail card */
+  .pick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 0 2px;
+  }
+  .pick-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .pick-btn:hover { color: var(--foreground); border-color: var(--ring); }
+  .pick-btn.active-watch { background: var(--success); color: var(--primary-foreground); border-color: var(--success); font-weight: 600; }
+  .pick-btn.active-interested { background: color-mix(in srgb, var(--chart-1) 22%, var(--secondary)); color: var(--chart-1); border-color: var(--chart-1); font-weight: 600; }
+  .pick-btn.active-soso { background: color-mix(in srgb, var(--warning) 22%, var(--secondary)); color: var(--warning); border-color: var(--warning); font-weight: 600; }
+  .pick-btn.active-skip { background: var(--card); color: var(--muted-foreground); border-color: var(--muted-foreground); text-decoration: line-through; }
+
+  /* Conflict resolution banner inside detail card */
+  .conflict-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: calc(var(--radius) - 2px);
+    font-size: 11.5px;
+  }
+  .conflict-banner.unresolved {
+    background: color-mix(in srgb, var(--danger) 14%, var(--secondary));
+    border: 1px solid var(--danger);
+    color: var(--foreground);
+  }
+  .conflict-banner.live-choice {
+    background: color-mix(in srgb, var(--success) 14%, var(--secondary));
+    border: 1px solid var(--success);
+    color: var(--success);
+    font-weight: 600;
+  }
+  .conflict-banner.recording-choice {
+    background: color-mix(in srgb, var(--chart-2) 12%, var(--secondary));
+    border: 1px dashed var(--chart-2);
+    color: var(--chart-2);
+    font-weight: 500;
+  }
+  .choose-live-btn {
+    appearance: none;
+    border: 1px solid var(--success);
+    background: var(--success);
+    color: var(--primary-foreground);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .choose-live-btn:hover { opacity: 0.9; }
+  .choose-live-btn.secondary {
+    background: transparent;
+    color: var(--chart-2);
+    border-color: var(--chart-2);
   }
 
   /* Focus toggle switch */
@@ -626,14 +803,8 @@
     background: var(--muted-foreground);
     transition: transform 0.15s ease, background 0.15s;
   }
-  .focus-switch.on .switch-track {
-    background: var(--primary);
-    border-color: var(--primary);
-  }
-  .focus-switch.on .switch-thumb {
-    transform: translateX(13px);
-    background: var(--primary-foreground);
-  }
+  .focus-switch.on .switch-track { background: var(--primary); border-color: var(--primary); }
+  .focus-switch.on .switch-thumb { transform: translateX(13px); background: var(--primary-foreground); }
 
   .detail-title { font-size: 13px; font-weight: 600; color: var(--foreground); line-height: 1.3; }
   .detail-speaker { font-size: 12px; color: var(--muted-foreground); margin-top: -3px; }
@@ -733,7 +904,8 @@
         Dec 12–13, 2026 ·
         <a href="https://emacsconf.org/2026/" target="_blank" rel="noopener">Official Site</a> ·
         <a href="https://emacsconf.org/2026/watch/" target="_blank" rel="noopener">Watch Live</a> ·
-        <a href="https://chat.emacsconf.org/" target="_blank" rel="noopener">IRC Chat</a>
+        <a href="https://chat.emacsconf.org/" target="_blank" rel="noopener">IRC Chat</a> ·
+        <a href="https://bbb.emacsverse.org/rooms/emacsconf" target="_blank" rel="noopener">Break Hangout (BBB)</a>
       </div>
     </div>
     <div class="header-tools">
@@ -757,6 +929,7 @@
     <div class="controls-right">
       <div class="seg-group" id="filterTabs">
         <button class="seg-btn active" data-filter="all">All</button>
+        <button class="seg-btn" data-filter="mypicks">My Picks</button>
         <button class="seg-btn" data-filter="competing">Competing</button>
         <button class="seg-btn" data-filter="solo">No Overlap</button>
         <button class="seg-btn" data-filter="breaks">Breaks</button>
@@ -767,10 +940,15 @@
 
   <div class="stats" id="stats"></div>
 
+  <div class="plan-bar hidden" id="planBar">
+    <div class="plan-pills" id="planPills"></div>
+    <button class="action-btn" id="resetPicksBtn" style="padding:3px 9px;font-size:11px;">Reset Picks</button>
+  </div>
+
   <div class="legend">
     <span class="legend-item"><span class="dot dot-gen"></span>General</span>
     <span class="legend-item"><span class="dot dot-dev"></span>Development</span>
-    <span class="legend-item"><span class="dot dot-comp-a"></span><span class="dot dot-comp-b"></span>Competing Sets (alternating)</span>
+    <span class="legend-item"><span class="dot dot-comp-a"></span><span class="dot dot-comp-b"></span>Competing Sets</span>
     <span class="legend-item"><span class="dot dot-break"></span>Break</span>
     <span id="tzLegend" style="margin-left:auto;font-family:var(--font-mono);font-size:11px;"></span>
   </div>
@@ -785,7 +963,7 @@
   </div>
 
   <div class="footer-note">
-    <span><strong>Hallway / Open Mic:</strong> Runs continuously during conference hours (<code>#emacsconf</code>)</span>
+    <span><strong>Tip:</strong> Click the small pill on any talk block to cycle Watch / Interested / So-so / Don't care, or expand a talk to pick &amp; resolve competing Watch conflicts.</span>
     <span>Direct pages: <a href="index.html">Both Days</a> · <a href="saturday.html">Saturday</a> · <a href="sunday.html">Sunday</a></span>
   </div>
 </div>
@@ -811,10 +989,11 @@ const TZ_CHOICES = [
   ["Asia/Tokyo", "Asia/Tokyo (JST)"],
 ];
 
+const PICK_CYCLE = [null, "watch", "interested", "soso", "skip"];
+
 const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 let selectedTz = localStorage.getItem("ec26-tz") || "auto";
 
-// Day selection: locked page -> URL param -> default
 const urlParams = new URLSearchParams(window.location.search);
 const paramDay = urlParams.get("day");
 let currentDay = LOCKED_DAY || (paramDay === "sun" || paramDay === "2026-12-13" ? "2026-12-13" : (paramDay === "sat" || paramDay === "2026-12-12" ? "2026-12-12" : DEFAULT_DAY));
@@ -823,18 +1002,34 @@ const expandedRows = new Set();
 const rowMode = new Map();
 const PX_PER_MIN = 1.9;
 
-function activeTz() {
-  return selectedTz === "auto" ? browserTz : selectedTz;
+// Interest picks: talkId -> "watch" | "interested" | "soso" | "skip"
+// Live priority override when two competing talks are both "watch": rowKey -> talkId (or track "General"/"Development")
+let picks = {};
+let liveChoices = {};
+try {
+  picks = JSON.parse(localStorage.getItem("ec26-picks") || "{}");
+  liveChoices = JSON.parse(localStorage.getItem("ec26-live") || "{}");
+} catch {
+  picks = {};
+  liveChoices = {};
 }
 
+function savePicks() {
+  try {
+    localStorage.setItem("ec26-picks", JSON.stringify(picks));
+    localStorage.setItem("ec26-live", JSON.stringify(liveChoices));
+  } catch {}
+}
+
+function activeTz() { return selectedTz === "auto" ? browserTz : selectedTz; }
+
 function fmtTime(iso) {
-  const d = new Date(iso);
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: activeTz(),
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-  }).format(d);
+  }).format(new Date(iso));
 }
 
 function tzShortName() {
@@ -851,13 +1046,12 @@ function tzShortName() {
 }
 
 function localMinOfDay(iso) {
-  const d = new Date(iso);
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: activeTz(),
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-  }).formatToParts(d);
+  }).formatToParts(new Date(iso));
   const h = parseInt(parts.find(p => p.type === "hour").value, 10) % 24;
   const m = parseInt(parts.find(p => p.type === "minute").value, 10);
   return h * 60 + m;
@@ -867,7 +1061,91 @@ function esc(s) {
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
-function renderCalBlock(t, blockStartMs, isActive) {
+// Evaluate conflict/live/recording status for every talk in a slot block
+function analyzeSlot(b, rowKey) {
+  const allTalks = [...b.gen, ...b.dev];
+  const info = {}; // talkId -> { pick, role: "normal"|"live"|"recording"|"conflict", conflictWith: [] }
+  allTalks.forEach(t => {
+    info[t.id] = { pick: picks[t.id] || null, role: "normal", conflictWith: [] };
+  });
+
+  if (!b.competing) {
+    allTalks.forEach(t => {
+      if (info[t.id].pick === "watch") info[t.id].role = "live";
+    });
+    return { info, hasUnresolvedConflict: false, hasResolvedConflict: false };
+  }
+
+  const genWatches = b.gen.filter(t => picks[t.id] === "watch");
+  const devWatches = b.dev.filter(t => picks[t.id] === "watch");
+
+  // Check overlapping pairs where both are marked "watch"
+  let watchConflicts = [];
+  genWatches.forEach(g => {
+    devWatches.forEach(d => {
+      if (g.s < d.e && d.s < g.e) {
+        watchConflicts.push([g, d]);
+        info[g.id].conflictWith.push(d);
+        info[d.id].conflictWith.push(g);
+      }
+    });
+  });
+
+  const chosenTrack = liveChoices[rowKey] || null; // "General" | "Development"
+  let hasUnresolvedConflict = false;
+  let hasResolvedConflict = false;
+
+  if (watchConflicts.length > 0) {
+    if (chosenTrack === "General" || chosenTrack === "Development") {
+      hasResolvedConflict = true;
+      allTalks.forEach(t => {
+        if (picks[t.id] === "watch") {
+          info[t.id].role = (t.track === chosenTrack) ? "live" : "recording";
+        }
+      });
+    } else {
+      hasUnresolvedConflict = true;
+      allTalks.forEach(t => {
+        if (picks[t.id] === "watch") {
+          info[t.id].role = info[t.id].conflictWith.length ? "conflict" : "live";
+        }
+      });
+    }
+  } else {
+    // No Watch-vs-Watch conflict: any Watch is live
+    allTalks.forEach(t => {
+      if (picks[t.id] === "watch") info[t.id].role = "live";
+    });
+  }
+
+  // Also flag "interested" talks that overlap a "live" talk as "recording" (catch later)
+  const liveTalks = allTalks.filter(t => info[t.id].role === "live");
+  allTalks.forEach(t => {
+    if (picks[t.id] === "interested") {
+      const blocked = liveTalks.some(lt => lt.track !== t.track && lt.s < t.e && t.s < lt.e);
+      if (blocked) info[t.id].role = "recording";
+    }
+  });
+
+  return { info, hasUnresolvedConflict, hasResolvedConflict, chosenTrack };
+}
+
+function quickPickBadge(st) {
+  if (st.pick === "watch") {
+    if (st.role === "conflict") return { cls: "qp-conflict", txt: "⚠ Watch" };
+    if (st.role === "recording") return { cls: "qp-rec", txt: "📼 Rec" };
+    return { cls: "qp-watch", txt: "★ Live" };
+  }
+  if (st.pick === "interested") {
+    if (st.role === "recording") return { cls: "qp-rec", txt: "📼 Int" };
+    return { cls: "qp-interested", txt: "☆ Int" };
+  }
+  if (st.pick === "soso") return { cls: "qp-soso", txt: "~ So-so" };
+  if (st.pick === "skip") return { cls: "qp-skip", txt: "✕ Skip" };
+  return { cls: "", txt: "+ Pick" };
+}
+
+function renderCalBlock(t, blockStartMs, isActive, st) {
   const cls = t.track === "General" ? "gen" : "dev";
   const offsetMin = (Date.parse(t.startIso) - blockStartMs) / 60000;
   const top = Math.round(offsetMin * PX_PER_MIN) + 2;
@@ -875,18 +1153,41 @@ function renderCalBlock(t, blockStartMs, isActive) {
   const isTiny = h < 32;
   const isCompact = !isTiny && h < 48;
   const showSpeaker = h >= 52;
-  const st = fmtTime(t.startIso);
-  const en = fmtTime(t.endIso);
+  const startStr = fmtTime(t.startIso);
+  const endStr = fmtTime(t.endIso);
+
+  const pickCls = st.pick ? `st-${st.pick}` : "";
+  const roleCls = st.role === "recording" ? "is-recording" : (st.role === "conflict" ? "is-conflict" : "");
+  const qp = quickPickBadge(st);
+
+  if (isTiny) {
+    return `
+      <div class="cal-block ${cls} tiny ${pickCls} ${roleCls} ${isActive ? "active-block" : ""}"
+           style="top:${top}px;height:${h}px;"
+           data-talk-id="${t.id}"
+           role="button"
+           tabindex="0"
+           title="${startStr}–${endStr} · ${esc(t.title)} (${esc(t.speaker)})">
+        <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted-foreground);white-space:nowrap;">${startStr}</span>
+        <div class="cal-title">${esc(t.title)}</div>
+        <button type="button" class="quick-pick ${qp.cls}" data-cycle-pick="${t.id}" title="Click to cycle Watch / Interested / So-so / Don't care">${qp.txt}</button>
+      </div>
+    `;
+  }
+
   return `
-    <div class="cal-block ${cls} ${isTiny ? "tiny" : ""} ${isCompact ? "compact" : ""} ${isActive ? "active-block" : ""}"
+    <div class="cal-block ${cls} ${isCompact ? "compact" : ""} ${pickCls} ${roleCls} ${isActive ? "active-block" : ""}"
          style="top:${top}px;height:${h}px;"
          data-talk-id="${t.id}"
          role="button"
          tabindex="0"
-         title="${st}–${en} · ${esc(t.title)} (${esc(t.speaker)})">
+         title="${startStr}–${endStr} · ${esc(t.title)} (${esc(t.speaker)})">
       <div class="cal-meta">
-        <span>${st}–${en}</span>
-        <span>${t.dur}m ${isActive ? "▾" : "▸"}</span>
+        <span>${startStr}–${endStr} · ${t.dur}m</span>
+        <span class="cal-meta-right">
+          <button type="button" class="quick-pick ${qp.cls}" data-cycle-pick="${t.id}" title="Click to cycle Watch / Interested / So-so / Don't care">${qp.txt}</button>
+          <span>${isActive ? "▾" : "▸"}</span>
+        </span>
       </div>
       <div class="cal-title">${esc(t.title)}</div>
       ${showSpeaker ? `<div class="cal-speaker">${esc(t.speaker)}</div>` : ""}
@@ -894,10 +1195,13 @@ function renderCalBlock(t, blockStartMs, isActive) {
   `;
 }
 
-function renderDetailCard(t, isCompeting, isFocused) {
+function renderDetailCard(t, isCompeting, isFocused, st, rowKey) {
   const cls = t.track === "General" ? "gen" : "dev";
-  const st = fmtTime(t.startIso);
-  const en = fmtTime(t.endIso);
+  const startStr = fmtTime(t.startIso);
+  const endStr = fmtTime(t.endIso);
+  const pickCls = st.pick ? `st-${st.pick}` : "";
+  const roleCls = st.role === "recording" ? "is-recording" : (st.role === "conflict" ? "is-conflict" : "");
+
   const descBlock = t.descHtml
     ? `<div class="detail-desc">${t.descHtml}</div>`
     : `<div class="detail-desc" style="color:var(--muted-foreground);font-style:italic;">No extended abstract listed on EmacsConf page.</div>`;
@@ -925,17 +1229,57 @@ function renderDetailCard(t, isCompeting, isFocused) {
        </button>`
     : "";
 
+  const pickBar = `
+    <div class="pick-bar" data-talk-id="${t.id}">
+      <button type="button" class="pick-btn ${st.pick === "watch" ? "active-watch" : ""}" data-set-pick="watch">★ Going to watch</button>
+      <button type="button" class="pick-btn ${st.pick === "interested" ? "active-interested" : ""}" data-set-pick="interested">☆ Interested</button>
+      <button type="button" class="pick-btn ${st.pick === "soso" ? "active-soso" : ""}" data-set-pick="soso">~ So-so</button>
+      <button type="button" class="pick-btn ${st.pick === "skip" ? "active-skip" : ""}" data-set-pick="skip">✕ Don't care</button>
+    </div>
+  `;
+
+  let conflictBanner = "";
+  if (st.pick === "watch" && st.role === "conflict") {
+    conflictBanner = `
+      <div class="conflict-banner unresolved">
+        <span>⚠ Competing with another <strong>Watch</strong> talk!</span>
+        <button type="button" class="choose-live-btn" data-choose-live="${t.track}" data-row-key="${rowKey}">▶ Watch This Live</button>
+      </div>
+    `;
+  } else if (st.pick === "watch" && st.role === "live" && st.conflictWith.length > 0) {
+    conflictBanner = `
+      <div class="conflict-banner live-choice">
+        <span>▶ Chosen to Watch Live (competing Watch talk saved for recording)</span>
+      </div>
+    `;
+  } else if (st.pick === "watch" && st.role === "recording") {
+    conflictBanner = `
+      <div class="conflict-banner recording-choice">
+        <span>📼 Catch Recording Later (watching ${t.track === "General" ? "Development" : "General"} live)</span>
+        <button type="button" class="choose-live-btn secondary" data-choose-live="${t.track}" data-row-key="${rowKey}">Switch to Live</button>
+      </div>
+    `;
+  } else if (st.pick === "interested" && st.role === "recording") {
+    conflictBanner = `
+      <div class="conflict-banner recording-choice">
+        <span>📼 Overlaps a talk you're watching live — good one to catch on recording</span>
+      </div>
+    `;
+  }
+
   return `
-    <div class="detail-card ${cls}">
+    <div class="detail-card ${cls} ${pickCls} ${roleCls}">
       <div class="detail-head">
         <span class="detail-head-left">
           <span class="track-pill"><span class="dot dot-${cls}"></span>${t.track}</span>
-          <span>${st}–${en} (${t.dur}m)</span>
+          <span>${startStr}–${endStr} (${t.dur}m)</span>
         </span>
         ${focusToggle}
       </div>
       <div class="detail-title">${esc(t.title)}</div>
       <div class="detail-speaker">${esc(t.speaker)}</div>
+      ${pickBar}
+      ${conflictBanner}
       ${descBlock}
       <div class="detail-links">${links.join("")}</div>
       ${mpvBlock}
@@ -948,7 +1292,6 @@ function hourMarksForBand(startIso, endIso, isFirst) {
   let lines = "";
   const sMs = Date.parse(startIso);
   const eMs = Date.parse(endIso);
-  // Step through every hour boundary in UTC (and handle 30-min offset zones like IST!)
   const firstMin = localMinOfDay(startIso);
   const durMin = Math.round((eMs - sMs) / 60000);
   const offsetToNextHour = (60 - (firstMin % 60)) % 60;
@@ -972,6 +1315,10 @@ function visibleSlotKeys() {
     if (currentFilter === "competing" && !b.competing) return;
     if (currentFilter === "solo" && b.competing) return;
     if (currentFilter === "breaks") return;
+    if (currentFilter === "mypicks") {
+      const all = [...b.gen, ...b.dev];
+      if (!all.some(t => picks[t.id] === "watch" || picks[t.id] === "interested" || picks[t.id] === "soso")) return;
+    }
     keys.push(`${currentDay}-${b.start}-${b.end}`);
   });
   return keys;
@@ -989,7 +1336,7 @@ function updateToggleAllBtn() {
 function render() {
   const day = DATA[currentDay];
   const tzName = tzShortName();
-  document.getElementById("tzLegend").textContent = `${tzName} (${activeTz()}) · Click any talk to expand`;
+  document.getElementById("tzLegend").textContent = `${tzName} (${activeTz()}) · Click pill to mark, card to expand`;
 
   document.querySelectorAll("#dayTabs .seg-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.day === currentDay);
@@ -1022,40 +1369,85 @@ function render() {
     </div>
   `;
 
+  // Compute day-wide watch plan summary
+  let liveCnt = 0, recCnt = 0, conflictCnt = 0, intCnt = 0, sosoCnt = 0, skipCnt = 0;
   let compIdx = 0;
   const enriched = day.blocks.map(b => {
-    if (b.type === "slot" && b.competing) {
-      compIdx++;
-      return { ...b, compNum: compIdx, compVariant: compIdx % 2 === 1 ? "a" : "b" };
+    if (b.type === "slot") {
+      const rowKey = `${currentDay}-${b.start}-${b.end}`;
+      const analysis = analyzeSlot(b, rowKey);
+      if (analysis.hasUnresolvedConflict) conflictCnt++;
+      [...b.gen, ...b.dev].forEach(t => {
+        const st = analysis.info[t.id];
+        if (st.pick === "watch") {
+          if (st.role === "live") liveCnt++;
+          else if (st.role === "recording") recCnt++;
+        } else if (st.pick === "interested") {
+          intCnt++;
+          if (st.role === "recording") recCnt++;
+        } else if (st.pick === "soso") sosoCnt++;
+        else if (st.pick === "skip") skipCnt++;
+      });
+      if (b.competing) {
+        compIdx++;
+        return { ...b, compNum: compIdx, compVariant: compIdx % 2 === 1 ? "a" : "b", analysis };
+      }
+      return { ...b, analysis };
     }
     return b;
   });
+
+  const totalPicked = liveCnt + recCnt + conflictCnt + intCnt + sosoCnt + skipCnt;
+  const planBar = document.getElementById("planBar");
+  if (totalPicked > 0) {
+    planBar.classList.remove("hidden");
+    const pills = [];
+    if (liveCnt) pills.push(`<span class="plan-pill p-watch">★ Watching Live: ${liveCnt}</span>`);
+    if (conflictCnt) pills.push(`<span class="plan-pill p-conflict">⚠ Watch Conflicts: ${conflictCnt} (pick 1 live)</span>`);
+    if (recCnt) pills.push(`<span class="plan-pill p-rec">📼 Catch Recording: ${recCnt}</span>`);
+    if (intCnt) pills.push(`<span class="plan-pill p-int">☆ Interested: ${intCnt}</span>`);
+    if (sosoCnt) pills.push(`<span class="plan-pill p-soso">~ So-so: ${sosoCnt}</span>`);
+    if (skipCnt) pills.push(`<span class="plan-pill p-skip">✕ Don't care: ${skipCnt}</span>`);
+    document.getElementById("planPills").innerHTML = pills.join("");
+  } else {
+    planBar.classList.add("hidden");
+  }
 
   const filtered = enriched.filter(b => {
     if (currentFilter === "all") return true;
     if (currentFilter === "breaks") return b.type === "break";
     if (currentFilter === "competing") return b.type === "slot" && b.competing;
     if (currentFilter === "solo") return b.type === "slot" && !b.competing;
+    if (currentFilter === "mypicks") {
+      if (b.type !== "slot") return false;
+      return [...b.gen, ...b.dev].some(t => picks[t.id] === "watch" || picks[t.id] === "interested" || picks[t.id] === "soso");
+    }
     return true;
   });
+
+  if (!filtered.length && currentFilter === "mypicks") {
+    document.getElementById("schedBody").innerHTML = `<div style="padding:24px;text-align:center;color:var(--muted-foreground);">No talks marked yet for this day. Switch to <strong>All</strong> and click <code>+ Pick</code> on any talk (or expand it) to build your watch plan.</div>`;
+    updateToggleAllBtn();
+    return;
+  }
 
   const html = filtered.map((b, idx) => {
     const bandDur = b.e - b.s;
     const bandH = Math.max(b.type === "break" ? (b.major ? 96 : 14) : 26, Math.round(bandDur * PX_PER_MIN));
-    const st = fmtTime(b.startIso);
-    const en = fmtTime(b.endIso);
+    const stStr = fmtTime(b.startIso);
+    const enStr = fmtTime(b.endIso);
     const { ticks, lines } = currentFilter === "all"
       ? hourMarksForBand(b.startIso, b.endIso, idx === 0)
-      : { ticks: `<div class="hour-tick" style="top:12px">${st}</div>`, lines: "" };
+      : { ticks: `<div class="hour-tick" style="top:12px">${stStr}</div>`, lines: "" };
 
     if (b.type === "break") {
       const inner = b.major
         ? `<div class="break-band-inner major">
-             <span>MIDDAY BREAK · No talks scheduled</span>
-             <span style="font-family:var(--font-mono);">${st}–${en} (${b.mins}m)</span>
+             <span>MIDDAY BREAK · No talks scheduled · <a href="https://bbb.emacsverse.org/rooms/emacsconf" target="_blank" rel="noopener">Join Breaktime Hangout (BBB) ↗</a></span>
+             <span style="font-family:var(--font-mono);white-space:nowrap;">${stStr}–${enStr} (${b.mins}m)</span>
            </div>`
         : `<div class="break-band-inner minor">
-             ${b.mins >= 10 ? `Break · ${st}–${en} (${b.mins}m)` : `${b.mins}m gap`}
+             ${b.mins >= 10 ? `Break · ${stStr}–${enStr} (${b.mins}m)` : `${b.mins}m gap`}
            </div>`;
       return `
         <div class="band-wrapper">
@@ -1071,16 +1463,30 @@ function render() {
     const isExp = expandedRows.has(rowKey);
     const mode = rowMode.get(rowKey) || "split";
     const focusedTalkId = mode.startsWith("talk:") ? mode.slice(5) : null;
+    const { info, hasUnresolvedConflict, hasResolvedConflict, chosenTrack } = b.analysis;
+
     const compCls = b.competing ? `comp-${b.compVariant}` : "";
-    const badgeCls = b.competing ? `badge-${b.compVariant}` : "badge-solo";
-    const badgeTxt = b.competing ? `⚡ Competing Set #${b.compNum}` : "Solo";
-    const pairTag = b.competing ? `<span class="pair-tag">⚡ Set #${b.compNum}</span>` : "";
+    const conflictCls = hasUnresolvedConflict ? "has-conflict" : "";
+
+    let badgeCls = b.competing ? `badge-${b.compVariant}` : "badge-solo";
+    let badgeTxt = b.competing ? `⚡ Competing Set #${b.compNum}` : "Solo";
+    let pairTag = b.competing ? `<span class="pair-tag">⚡ Set #${b.compNum}</span>` : "";
+
+    if (hasUnresolvedConflict) {
+      badgeCls = "badge-conflict";
+      badgeTxt = `⚠ Both Marked Watch — Pick 1 Live`;
+      pairTag = `<span class="pair-tag">⚠ Pick 1 Live</span>`;
+    } else if (hasResolvedConflict) {
+      badgeCls = "badge-resolved";
+      badgeTxt = `▶ ${chosenTrack} Live · 📼 Other on Recording`;
+      pairTag = `<span class="pair-tag resolved-tag">▶ ${chosenTrack} Live · 📼 Rec</span>`;
+    }
 
     const allTalks = [...b.gen, ...b.dev];
     const blockStartMs = Date.parse(b.startIso);
     const calBlocks = allTalks.map(t => {
       const active = isExp && (!focusedTalkId || focusedTalkId === t.id);
-      return renderCalBlock(t, blockStartMs, active);
+      return renderCalBlock(t, blockStartMs, active, info[t.id]);
     }).join("");
 
     let drawerHtml = "";
@@ -1090,23 +1496,23 @@ function render() {
 
       if (focusedTalkId) {
         const target = allTalks.find(t => t.id === focusedTalkId) || allTalks[0];
-        gridHtml = renderDetailCard(target, b.competing, true);
+        gridHtml = renderDetailCard(target, b.competing, true, info[target.id], rowKey);
       } else if (b.competing) {
-        const genCol = `<div class="drawer-col">${b.gen.map(t => renderDetailCard(t, true, false)).join("")}</div>`;
-        const devCol = `<div class="drawer-col">${b.dev.map(t => renderDetailCard(t, true, false)).join("")}</div>`;
+        const genCol = `<div class="drawer-col">${b.gen.map(t => renderDetailCard(t, true, false, info[t.id], rowKey)).join("")}</div>`;
+        const devCol = `<div class="drawer-col">${b.dev.map(t => renderDetailCard(t, true, false, info[t.id], rowKey)).join("")}</div>`;
         gridHtml = genCol + devCol;
       } else {
-        gridHtml = allTalks.map(t => renderDetailCard(t, false, false)).join("");
+        gridHtml = allTalks.map(t => renderDetailCard(t, false, false, info[t.id], rowKey)).join("");
       }
 
       drawerHtml = `
         <div class="drawer-row">
           <div class="drawer-gutter"></div>
           <div class="drawer-wrap">
-            <div class="drawer-box ${compCls}">
+            <div class="drawer-box ${compCls} ${conflictCls}">
               <div class="drawer-bar">
                 <div class="drawer-bar-left">
-                  <span>${st}–${en} ${tzName}</span>
+                  <span>${stStr}–${enStr} ${tzName}</span>
                   <span class="badge ${badgeCls}">${badgeTxt}</span>
                 </div>
                 <div class="drawer-bar-right">
@@ -1126,7 +1532,7 @@ function render() {
           <div class="band-gutter">${ticks}</div>
           <div class="band-content">
             ${lines}
-            <div class="slot-group ${compCls}">
+            <div class="slot-group ${compCls} ${conflictCls}">
               ${pairTag}
               <div class="cal-stage">${calBlocks}</div>
             </div>
@@ -1141,7 +1547,7 @@ function render() {
   updateToggleAllBtn();
 }
 
-// Populate timezone dropdown
+// Timezone dropdown
 const tzSelect = document.getElementById("tzSelect");
 TZ_CHOICES.forEach(([val, label]) => {
   const opt = document.createElement("option");
@@ -1170,7 +1576,7 @@ themeBtn.addEventListener("click", () => {
   applyTheme(next);
 });
 
-// Width toggle (Compact 960px / Wide 1440px / Full 100%)
+// Width toggle
 function applyWidth(w) {
   document.documentElement.setAttribute("data-width", w);
   document.querySelectorAll("#widthTabs .seg-btn").forEach(b => {
@@ -1183,7 +1589,7 @@ document.querySelectorAll("#widthTabs .seg-btn").forEach(btn => {
   btn.addEventListener("click", () => applyWidth(btn.dataset.width));
 });
 
-// Day tab switching (in-page on index.html, direct link on saturday.html/sunday.html)
+// Day tabs
 document.querySelectorAll("#dayTabs .seg-btn").forEach(btn => {
   btn.addEventListener("click", (e) => {
     if (!LOCKED_DAY) {
@@ -1194,7 +1600,58 @@ document.querySelectorAll("#dayTabs .seg-btn").forEach(btn => {
   });
 });
 
+// Reset picks
+document.getElementById("resetPicksBtn").addEventListener("click", () => {
+  picks = {};
+  liveChoices = {};
+  savePicks();
+  render();
+});
+
 document.getElementById("schedBody").addEventListener("click", (e) => {
+  // Quick-cycle pick pill on calendar block
+  const cycleBtn = e.target.closest("[data-cycle-pick]");
+  if (cycleBtn) {
+    e.stopPropagation();
+    const tid = cycleBtn.dataset.cyclePick;
+    const cur = picks[tid] || null;
+    const next = PICK_CYCLE[(PICK_CYCLE.indexOf(cur) + 1) % PICK_CYCLE.length];
+    if (next) picks[tid] = next;
+    else delete picks[tid];
+    // Clear live choice if conflict no longer applies
+    const wrap = cycleBtn.closest(".band-wrapper");
+    if (wrap && next !== "watch") delete liveChoices[wrap.dataset.rowKey];
+    savePicks();
+    render();
+    return;
+  }
+
+  // Explicit 4-state pick button inside expanded card
+  const setPickBtn = e.target.closest("[data-set-pick]");
+  if (setPickBtn) {
+    e.stopPropagation();
+    const tid = setPickBtn.closest(".pick-bar").dataset.talkId;
+    const val = setPickBtn.dataset.setPick;
+    if (picks[tid] === val) delete picks[tid];
+    else picks[tid] = val;
+    const wrap = setPickBtn.closest(".band-wrapper");
+    if (wrap && picks[tid] !== "watch") delete liveChoices[wrap.dataset.rowKey];
+    savePicks();
+    render();
+    return;
+  }
+
+  // Choose which competing Watch talk to watch live (marks the other as Catch Recording)
+  const chooseLiveBtn = e.target.closest("[data-choose-live]");
+  if (chooseLiveBtn) {
+    e.stopPropagation();
+    const rk = chooseLiveBtn.dataset.rowKey;
+    liveChoices[rk] = chooseLiveBtn.dataset.chooseLive;
+    savePicks();
+    render();
+    return;
+  }
+
   const focusBtn = e.target.closest("[data-focus-talk]");
   if (focusBtn) {
     e.stopPropagation();
@@ -1249,7 +1706,7 @@ document.getElementById("schedBody").addEventListener("click", (e) => {
 document.getElementById("schedBody").addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") {
     const block = e.target.closest(".cal-block");
-    if (block) {
+    if (block && !e.target.closest("button")) {
       e.preventDefault();
       block.click();
     }
